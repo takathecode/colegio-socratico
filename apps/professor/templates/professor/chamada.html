@@ -84,7 +84,7 @@
                     <p class="text-sm font-medium">{{ aluno.get_full_name|default:aluno.matricula }}</p>
                     <p class="mt-0.5 text-xs text-slate-500">
                       RA {{ aluno.matricula }} ·
-                      <span data-rotulo-metodo>{% if linha.leitura %}Reconhecimento facial · {{ linha.leitura.confianca|floatformat:0 }}% às {{ linha.leitura.reconhecido_em|time:"H:i" }} (a confirmar){% elif linha.presente is None %}Sem marcação{% elif linha.presente and linha.metodo == "FACIAL" %}Reconhecimento facial{% elif linha.presente and linha.metodo == "BIOMETRIA" %}Biometria{% else %}Manual{% endif %}</span>
+                      <span data-rotulo-metodo>{% if linha.leitura and linha.presente and linha.metodo == "FACIAL" %}Reconhecimento facial · {{ linha.leitura.confianca|floatformat:0 }}% às {{ linha.leitura.reconhecido_em|time:"H:i" }} (a confirmar){% elif linha.presente is None %}Sem marcação{% elif linha.presente and linha.metodo == "FACIAL" %}Reconhecimento facial{% elif linha.presente and linha.metodo == "BIOMETRIA" %}Biometria{% else %}Manual{% endif %}</span>
                       {% if linha.sem_fotos %}· <span class="text-amber-800">sem fotos cadastradas</span>{% endif %}
                     </p>
                   </div>

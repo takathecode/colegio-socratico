@@ -27,7 +27,7 @@ from apps.contas.decorators import perfil_requerido
 from apps.contas.foto import tipo_da_imagem
 from apps.reconhecimento import motor
 from apps.reconhecimento import servicos as reconhecimento
-from apps.reconhecimento.models import FotoFacial
+from apps.reconhecimento.models import FotoFacial, LeituraFacial
 
 from . import servicos
 from .forms import AvaliarJustificativaForm, ChamadaForm, NotasForm, NovaAvaliacaoForm
@@ -279,6 +279,9 @@ def chamada(request):
                 linha["presente"] = escolha == "presente"
                 linha["metodo"] = request.POST.get(f"metodo_{linha['matricula'].pk}", "MANUAL")
     else:
+        # Abrir (ou recarregar) a chamada descarta os reconhecimentos que ficaram sem confirmação.
+        # A lista começa sem marcação pela câmera: só vale o que for reconhecido nesta abertura.
+        LeituraFacial.objects.filter(oferta=oferta, data=data).delete()
         aula, linhas = servicos.montar_chamada(oferta, data)
         form = ChamadaForm(
             initial={

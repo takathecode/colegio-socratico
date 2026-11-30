@@ -57,7 +57,10 @@ O padrão ainda precisa ser conferido com as 5 pessoas reais, na luz da sala.
 
 ## Quem decide é o professor
 
-- O reconhecimento cria uma `LeituraFacial` (pendente). Nada entra na chamada ainda.
+- A chamada sempre abre sem marcação pela câmera. Abrir ou recarregar a página descarta os
+  reconhecimentos que ficaram sem confirmação: só vale o que a câmera reconhecer naquela abertura.
+- O reconhecimento cria uma `LeituraFacial` (pendente) e marca a linha na tela. Nada entra na
+  chamada ainda.
 - A janela de confirmação lista presentes pela câmera, presentes à mão e faltas.
 - O servidor recusa salvar sem a confirmação, e só grava o método "Reconhecimento facial" se
   houver uma leitura feita por ele. O navegador não consegue declarar isso sozinho.

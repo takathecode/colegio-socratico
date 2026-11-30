@@ -149,24 +149,24 @@ def montar_chamada(oferta, data):
             )
         )
 
-    # Reconhecimentos da câmera que ainda esperam a confirmação do professor.
+    # Reconhecimentos da câmera desta abertura, que esperam a confirmação do professor. Eles NÃO
+    # marcam a presença aqui: quem marca é a própria tela, na hora em que a câmera reconhece.
     leituras = leituras_pendentes(oferta, data)
 
     linhas = []
     for matricula in matriculas_ativas(oferta):
         registro = registros.get(matricula.pk)
         travada = matricula.pk in travadas
-        linha = {
-            "matricula": matricula,
-            "presente": registro.presente if registro else None,  # None = ainda não marcado
-            "metodo": registro.metodo if registro else Frequencia.Metodo.MANUAL,
-            "metodo_gravado": registro.metodo if registro else None,
-            "travada": travada,
-            "leitura": None if travada else leituras.get(matricula.pk),
-        }
-        if linha["leitura"]:  # a tela já abre marcada, para o professor confirmar ou corrigir
-            linha["presente"], linha["metodo"] = True, Frequencia.Metodo.FACIAL
-        linhas.append(linha)
+        linhas.append(
+            {
+                "matricula": matricula,
+                "presente": registro.presente if registro else None,  # None = ainda não marcado
+                "metodo": registro.metodo if registro else Frequencia.Metodo.MANUAL,
+                "metodo_gravado": registro.metodo if registro else None,
+                "travada": travada,
+                "leitura": None if travada else leituras.get(matricula.pk),
+            }
+        )
     return aula, linhas
 
 

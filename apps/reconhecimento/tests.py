@@ -256,11 +256,21 @@ class ChamadaFacialTests(TestCase):
         self.assertEqual(LeituraFacial.objects.get().matricula, self.m_davi)
         self.assertFalse(Frequencia.objects.exists())
         self.assertFalse(Alerta.objects.exists())
-        # Recarregar a página não perde o reconhecimento.
+
+    def test_abrir_a_chamada_nao_marca_ninguem_pela_camera(self):
+        """Reconhecimento sem confirmação não sobrevive a uma nova abertura da chamada."""
+        self.reconhecer("davi")
         tela = self.client.get(reverse("professor:chamada"))
-        linhas = {linha["matricula"]: linha for linha in tela.context["linhas"]}
-        self.assertTrue(linhas[self.m_davi]["presente"])
-        self.assertIsNone(linhas[self.m_bia]["presente"])
+        self.assertFalse(LeituraFacial.objects.exists())
+        for linha in tela.context["linhas"]:
+            self.assertIsNone(linha["presente"])
+        self.assertNotContains(tela, "a confirmar")
+        # Mesmo que o navegador mande "FACIAL", sem leitura desta abertura vira manual.
+        self.salvar(bia="presente")
+        self.assertEqual(
+            Frequencia.objects.get(matricula=self.m_davi).metodo, Frequencia.Metodo.MANUAL
+        )
+        self.assertFalse(Alerta.objects.exists())
 
     def test_desconhecido_e_imagem_sem_rosto_nao_marcam(self):
         self.assertIsNone(self.reconhecer("estranho").json()["reconhecido"])
