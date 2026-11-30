@@ -43,7 +43,7 @@ AREAS = {
                 "tambem_ativo": ("professor:turma",),
             },
             {"nome": "Lançar notas", "icone": "square-pen", "rota": "professor:notas"},
-            {"nome": "Chamada", "icone": "fingerprint", "rota": "professor:chamada"},
+            {"nome": "Chamada", "icone": "scan-face", "rota": "professor:chamada"},
             {
                 "nome": "Justificativas",
                 "icone": "file-check",

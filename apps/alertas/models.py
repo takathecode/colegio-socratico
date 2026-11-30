@@ -21,6 +21,7 @@ class Alerta(models.Model):
         JUSTIFICATIVA_AVALIADA = "JUSTIFICATIVA_AVALIADA", "Justificativa avaliada"
         MENSAGEM_NOVA = "MENSAGEM_NOVA", "Mensagem nova"
         VIDEOCHAMADA = "VIDEOCHAMADA", "Convite para videochamada"
+        PRESENCA_FACIAL = "PRESENCA_FACIAL", "Presença por reconhecimento facial"
 
     class Gravidade(models.TextChoices):
         # Os rótulos são os mesmos do selo (componentes/selo.html), que escolhe a cor.

@@ -82,6 +82,10 @@ class Turma(models.Model):
         validators=[RegexValidator(r"^\d{4}\.[12]$", "Use o formato 2026.2.")],
     )
     periodo = models.PositiveSmallIntegerField("período")
+    # Só as turmas marcadas oferecem a chamada pela câmera (apps/reconhecimento).
+    reconhecimento_facial = models.BooleanField(
+        "chamada por reconhecimento facial", default=False, db_default=False
+    )
 
     class Meta:
         verbose_name = "turma"
@@ -282,6 +286,8 @@ class Frequencia(models.Model):
 
     class Metodo(models.TextChoices):
         MANUAL = "MANUAL", "Manual"
+        FACIAL = "FACIAL", "Reconhecimento facial"
+        # Não é mais gravado: continua só para o histórico de chamadas antigas.
         BIOMETRIA = "BIOMETRIA", "Biometria simulada"
 
     aula = models.ForeignKey(

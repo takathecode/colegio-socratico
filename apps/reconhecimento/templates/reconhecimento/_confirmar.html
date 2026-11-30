@@ -1,0 +1,22 @@
+{# Conteúdo da janela "Confirmar chamada". As listas são preenchidas pelo reconhecimento.js. #}
+<div class="mt-5 max-h-[55vh] space-y-4 overflow-y-auto">
+  <div data-grupo="facial">
+    <h3 class="text-sm font-semibold text-green-800">Presentes pelo reconhecimento facial</h3>
+    <ul class="mt-1 divide-y divide-borda text-sm"></ul>
+  </div>
+  <div data-grupo="manual">
+    <h3 class="text-sm font-semibold">Presentes marcados à mão</h3>
+    <ul class="mt-1 divide-y divide-borda text-sm"></ul>
+  </div>
+  <div data-grupo="falta">
+    <h3 class="text-sm font-semibold text-red-800">Faltas</h3>
+    <ul class="mt-1 divide-y divide-borda text-sm"></ul>
+  </div>
+</div>
+
+<div class="acoes mt-6">
+  <button type="button" data-fechar-modal class="botao-vidro-claro inline-flex h-10 items-center rounded-controle px-4 text-sm font-semibold text-primaria">Voltar e corrigir</button>
+  <button type="submit" name="confirmo_reconhecimento" value="sim" class="botao-vidro inline-flex h-10 items-center gap-2 rounded-controle px-4 text-sm font-semibold text-white">
+    <i data-lucide="check" class="size-4"></i> Confirmar e salvar
+  </button>
+</div>

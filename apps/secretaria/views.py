@@ -11,10 +11,11 @@ Contas nunca são apagadas, só desativadas, para não perder o histórico acad�
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Count
-from django.http import Http404
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -28,9 +29,18 @@ from apps.contas.mascara import mascarar_email
 from apps.contas.models import BloqueioDeLogin, RegistroDeAuditoria, Usuario
 from apps.contas.senhas import gerar_senha_provisoria
 from apps.contas.tasks import avisar_troca_de_email
+from apps.reconhecimento import motor
+from apps.reconhecimento import servicos as reconhecimento
+from apps.reconhecimento.models import CadastroFacial
 
 from . import servicos
-from .forms import EDICAO_DO_PERFIL, NovoAlunoForm, NovoCoordenadorForm, NovoProfessorForm
+from .forms import (
+    EDICAO_DO_PERFIL,
+    NovoAlunoForm,
+    NovoCoordenadorForm,
+    NovoProfessorForm,
+    RostoForm,
+)
 
 Acao = RegistroDeAuditoria.Acao
 ITENS_POR_PAGINA = 25
@@ -149,6 +159,9 @@ def conta_nova(request, tipo):
                 conta = form.save()
                 auditoria.registrar(request, conta, Acao.CONTA_CRIADA, conta.get_perfil_display())
                 auditoria.registrar(request, conta, Acao.SENHA_PROVISORIA)
+                if tipo == "aluno":
+                    reconhecimento.salvar_cadastro(conta, form.fotos_preparadas, request.user)
+                    auditoria.registrar(request, conta, Acao.ROSTO_CADASTRADO)
             return guardar_senha_e_mostrar(request, conta, form.senha_provisoria, "criada")
         messages.error(request, "Não foi possível criar a conta. Confira os campos destacados.")
     return render(
@@ -161,6 +174,7 @@ def conta_nova(request, tipo):
             "voltar": reverse("secretaria:contas"),
             "botao": "Criar conta",
             "criando": True,
+            "com_fotos": tipo == "aluno",
         },
     )
 
@@ -182,6 +196,7 @@ def conta(request, pk):
             "bloqueio": bloqueio,
             "historico": Paginator(historico, ITENS_POR_PAGINA).get_page(request.GET.get("pagina")),
             "aviso_de_identidade": AVISO_DE_IDENTIDADE,
+            "cadastro_facial": CadastroFacial.objects.filter(aluno=conta).first(),
             # Sem SMTP no servidor publicado, o link não chega: a tela avisa antes do clique.
             "email_sem_entrega": not entrega_de_verdade() and not settings.DEBUG,
         },
@@ -326,3 +341,69 @@ def senha_provisoria(request):
     if dados is None:
         return redirect("secretaria:contas")
     return render(request, "secretaria/senha_provisoria.html", {"dados": dados})
+
+
+# --- Reconhecimento facial ---
+
+
+def aluno_gerenciavel(pk):
+    return get_object_or_404(servicos.contas_gerenciaveis(), pk=pk, perfil=Usuario.Perfil.ALUNO)
+
+
+@login_required
+@perfil_requerido("SECRETARIA")
+@require_POST
+def conferir_foto(request):
+    """Confere uma foto logo depois de tirada, para a pessoa refazer na hora. Nada é guardado."""
+    try:
+        motor.analisar(reconhecimento.ler_foto(request.POST.get("foto", "")))
+    except motor.ImagemRecusada as erro:
+        return JsonResponse({"ok": False, "mensagem": erro.mensagem})
+    except ValidationError as erro:
+        return JsonResponse({"ok": False, "mensagem": erro.messages[0]})
+    return JsonResponse({"ok": True})
+
+
+@login_required
+@perfil_requerido("SECRETARIA")
+def conta_rosto(request, pk):
+    """Cadastra ou refaz as 10 fotos de um aluno que já tem conta."""
+    conta = aluno_gerenciavel(pk)
+    voltar = reverse("secretaria:conta", args=[conta.pk])
+    form = RostoForm(request.POST or None)
+    if request.method == "POST":
+        if form.is_valid():
+            with transaction.atomic():
+                reconhecimento.salvar_cadastro(conta, form.fotos_preparadas, request.user)
+                auditoria.registrar(request, conta, Acao.ROSTO_CADASTRADO)
+            messages.success(request, f"Fotos de {nome_de(conta)} cadastradas.")
+            return redirect(voltar)
+        messages.error(request, "As fotos não foram salvas. Confira os avisos.")
+    return render(
+        request,
+        "secretaria/formulario.html",
+        {
+            "form": form,
+            "titulo": "Fotos para reconhecimento facial",
+            "subtitulo": f"{nome_de(conta)} · matrícula {conta.matricula}",
+            "voltar": voltar,
+            "botao": "Salvar fotos",
+            "com_fotos": True,
+            "so_fotos": True,
+        },
+    )
+
+
+@login_required
+@perfil_requerido("SECRETARIA")
+@require_POST
+def conta_rosto_apagar(request, pk):
+    """Apaga fotos e assinaturas (direito do titular pela LGPD)."""
+    conta = aluno_gerenciavel(pk)
+    with transaction.atomic():
+        if reconhecimento.apagar_cadastro(conta):
+            auditoria.registrar(request, conta, Acao.ROSTO_APAGADO)
+            messages.success(request, f"Dados faciais de {nome_de(conta)} apagados.")
+        else:
+            messages.info(request, "Esta conta não tem fotos cadastradas.")
+    return redirect("secretaria:conta", conta.pk)

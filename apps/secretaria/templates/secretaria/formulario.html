@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 {# Criação e edição de contas pela Secretaria. #}
 
 {% block titulo %}{{ titulo }}{% endblock %}
@@ -9,7 +10,7 @@
     <i data-lucide="arrow-left" class="size-4"></i> Voltar
   </a>
 
-  <section class="cartao mt-3 max-w-2xl p-5 sm:p-6">
+  <section class="cartao mt-3 {% if com_fotos %}max-w-3xl{% else %}max-w-2xl{% endif %} p-5 sm:p-6">
     <h1 class="titulo-pagina">{{ titulo }}</h1>
     {% if subtitulo %}<p class="mt-1 text-sm text-slate-500">{{ subtitulo }}</p>{% endif %}
 
@@ -21,11 +22,18 @@
 
       <div class="grid gap-4 sm:grid-cols-2">
         {% for campo in form %}
-          {% include "componentes/campo_form.html" %}
+          {% if campo.name != "consentimento_facial" %}
+            {% include "componentes/campo_form.html" %}
+          {% endif %}
         {% endfor %}
       </div>
 
-      {% if criando %}
+      {% if com_fotos %}
+        {% include "reconhecimento/_captura.html" %}
+      {% endif %}
+
+      {% if so_fotos %}
+      {% elif criando %}
         <p class="mt-5 flex gap-2 rounded-controle bg-fundo px-4 py-3 text-sm text-slate-600">
           <i data-lucide="key-round" class="size-4 shrink-0 translate-y-0.5 text-primaria"></i>
           Uma senha provisória será gerada e mostrada uma única vez. No primeiro login, a pessoa cria a própria senha.
@@ -43,4 +51,8 @@
       </div>
     </form>
   </section>
+{% endblock %}
+
+{% block scripts %}
+  {% if com_fotos %}<script src="{% static 'js/rosto.js' %}"></script>{% endif %}
 {% endblock %}

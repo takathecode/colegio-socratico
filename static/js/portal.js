@@ -416,22 +416,13 @@ document.querySelectorAll("[data-rolar-ate-o-fim]").forEach((area) => {
   area.scrollTop = area.scrollHeight;
 });
 
-// --- Chamada com biometria simulada ---
-// Não existe leitor de verdade: o navegador "lê" a digital de cada aluno, com uma pausa
-// curta, e sorteia se ela foi reconhecida. O servidor só recebe o resultado do formulário.
-const CHANCE_DE_RECONHECER = 0.9; // 9 em cada 10 leituras dão certo
-const TEMPO_DE_LEITURA = 450; // milissegundos por aluno
-
-function esperar(milissegundos) {
-  return new Promise((resolver) => setTimeout(resolver, milissegundos));
-}
-
+// --- Lista da chamada ---
+// Contadores, marcação manual e "todos presentes". A câmera do reconhecimento facial fica em
+// reconhecimento.js e avisa esta lista pelo evento "chamada:reconhecido".
 document.querySelectorAll("[data-chamada]").forEach((area) => {
   // Linhas travadas (falta já justificada) não têm data-aluno e ficam de fora.
   const linhas = [...area.querySelectorAll("[data-aluno]")];
-  const status = area.querySelector("[data-biometria-status]");
-  const leitor = area.querySelector("[data-leitor]");
-  const botaoLeitura = area.querySelector("[data-iniciar-biometria]");
+  const aviso = area.querySelector("[data-chamada-aviso]");
   const botaoTodos = area.querySelector("[data-todos-presentes]");
 
   function marcacao(linha) {
@@ -444,17 +435,16 @@ document.querySelectorAll("[data-chamada]").forEach((area) => {
       contagem[marcacao(linha) ?? "pendente"] += 1;
     });
     // As faltas travadas também contam como falta.
-    contagem.falta += area.querySelectorAll("li:not([data-aluno])").length;
+    contagem.falta += area.querySelectorAll("li[data-travada]").length;
     Object.entries(contagem).forEach(([chave, total]) => {
       area.querySelector(`[data-contador="${chave}"]`).textContent = total;
     });
   }
 
-  function marcar(linha, situacao, metodo) {
+  function marcar(linha, situacao, metodo, rotulo = "Manual") {
     linha.querySelector(`input[value="${situacao}"]`).checked = true;
     linha.querySelector("[data-metodo]").value = metodo;
-    linha.querySelector("[data-rotulo-metodo]").textContent =
-      metodo === "BIOMETRIA" ? "Biometria" : "Manual";
+    linha.querySelector("[data-rotulo-metodo]").textContent = rotulo;
     atualizarContadores();
   }
 
@@ -463,52 +453,18 @@ document.querySelectorAll("[data-chamada]").forEach((area) => {
     linha.querySelectorAll('input[type="radio"]').forEach((opcao) => {
       opcao.addEventListener("change", () => marcar(linha, opcao.value, "MANUAL"));
     });
+    linha.addEventListener("chamada:reconhecido", (evento) => {
+      marcar(linha, "presente", "FACIAL", evento.detail.rotulo);
+    });
   });
 
-  botaoTodos.addEventListener("click", () => {
+  botaoTodos?.addEventListener("click", () => {
     linhas.forEach((linha) => {
       if (marcacao(linha) !== "presente") {
         marcar(linha, "presente", "MANUAL");
       }
     });
-    status.textContent = "Todos marcados como presentes. Ajuste as faltas e salve.";
-  });
-
-  botaoLeitura.addEventListener("click", async () => {
-    // Só passa pelo leitor quem ainda não está presente.
-    const fila = linhas.filter((linha) => marcacao(linha) !== "presente");
-    if (!fila.length) {
-      status.textContent = "Todos os alunos já estão presentes.";
-      return;
-    }
-
-    botaoLeitura.disabled = true;
-    botaoTodos.disabled = true;
-    leitor.classList.add("animate-pulse");
-    let reconhecidos = 0;
-
-    for (const [indice, linha] of fila.entries()) {
-      status.textContent = `Lendo a digital de ${linha.dataset.aluno} (${indice + 1} de ${fila.length})...`;
-      linha.classList.add("bg-primaria-suave");
-      linha.scrollIntoView({ block: "nearest", behavior: "smooth" });
-      await esperar(TEMPO_DE_LEITURA);
-
-      if (Math.random() < CHANCE_DE_RECONHECER) {
-        marcar(linha, "presente", "BIOMETRIA");
-        reconhecidos += 1;
-      } else {
-        marcar(linha, "falta", "MANUAL");
-      }
-      linha.classList.remove("bg-primaria-suave");
-    }
-
-    leitor.classList.remove("animate-pulse");
-    botaoLeitura.disabled = false;
-    botaoTodos.disabled = false;
-    const naoReconhecidos = fila.length - reconhecidos;
-    status.textContent =
-      `Leitura concluída: ${reconhecidos} reconhecido(s)` +
-      (naoReconhecidos ? ` e ${naoReconhecidos} com falta. Confira antes de salvar.` : ". Agora é só salvar.");
+    if (aviso) aviso.textContent = "Todos marcados como presentes. Ajuste as faltas e salve.";
   });
 
   atualizarContadores();

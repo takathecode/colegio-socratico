@@ -10,6 +10,7 @@ from django import forms
 from apps.academico.utilidades import CLASSES_CAMPO
 from apps.contas.models import Usuario
 from apps.contas.senhas import gerar_senha_provisoria
+from apps.reconhecimento import servicos as reconhecimento
 
 from . import servicos
 
@@ -103,8 +104,38 @@ def meta_de_criacao(base):
     return Meta
 
 
-class NovoAlunoForm(NovaContaMixin, DadosDeAcessoForm):
-    """Só a conta. A matrícula na turma é feita pela coordenação (cadastro acadêmico)."""
+class FotosDoRostoMixin(forms.Form):
+    """As 10 fotos do reconhecimento facial, com o consentimento obrigatório.
+
+    A captura (reconhecimento/_captura.html + static/js/rosto.js) envia cada foto em um campo
+    escondido "fotos_rosto", como texto base64. Assim, se outro campo tiver erro, a tela volta
+    com as fotos e ninguém precisa tirá-las de novo.
+    """
+
+    consentimento_facial = forms.BooleanField(
+        error_messages={"required": "Registre o consentimento para guardar as fotos do rosto."},
+    )
+
+    def clean(self):
+        dados = super().clean()
+        try:
+            self.fotos_preparadas = reconhecimento.preparar_fotos(self.fotos_enviadas)
+        except forms.ValidationError as erro:
+            self.add_error(None, erro)
+        return dados
+
+    @property
+    def fotos_enviadas(self):
+        enviadas = self.data.getlist("fotos_rosto") if hasattr(self.data, "getlist") else []
+        return enviadas[: reconhecimento.TOTAL_DE_FOTOS + 1]
+
+
+class RostoForm(FotosDoRostoMixin):
+    """Cadastrar ou refazer as fotos de uma conta de aluno que já existe."""
+
+
+class NovoAlunoForm(FotosDoRostoMixin, NovaContaMixin, DadosDeAcessoForm):
+    """Conta e fotos do rosto. A matrícula na turma é feita pela coordenação."""
 
     perfil = Usuario.Perfil.ALUNO
     Meta = meta_de_criacao(DadosDeAcessoForm)

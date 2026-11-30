@@ -10,6 +10,9 @@ urlpatterns = [
     path("turmas/<int:pk>/", views.turma, name="turma"),
     path("notas/", views.notas, name="notas"),
     path("chamada/", views.chamada, name="chamada"),
+    # Reconhecimento facial: só em turmas marcadas (apps/reconhecimento).
+    path("chamada/reconhecer/", views.reconhecer, name="reconhecer"),
+    path("chamada/rosto/<int:pk>/", views.rosto, name="rosto"),
     path("desempenho/", views.desempenho, name="desempenho"),
     path("justificativas/", views.justificativas, name="justificativas"),
     path(

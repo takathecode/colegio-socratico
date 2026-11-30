@@ -9,6 +9,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.contas.models import BloqueioDeLogin, RegistroDeAuditoria
+from apps.reconhecimento.testes_utils import dez_fotos, motor_falso
 
 Usuario = get_user_model()
 Acao = RegistroDeAuditoria.Acao
@@ -141,6 +142,7 @@ class EscaladaDePrivilegioTests(BaseSecretariaMixin, TestCase):
         self.assertEqual(mail.outbox, [])
         self.assertFalse(RegistroDeAuditoria.objects.exists())
 
+    @motor_falso()
     def test_criar_conta_ignora_perfil_e_admin_enviados(self):
         self.client.post(
             reverse("secretaria:conta_nova", args=["aluno"]),
@@ -149,6 +151,8 @@ class EscaladaDePrivilegioTests(BaseSecretariaMixin, TestCase):
                 "first_name": "Davi",
                 "last_name": "Souza",
                 "email": "davi@exemplo.com",
+                "fotos_rosto": dez_fotos(),
+                "consentimento_facial": "on",
                 "perfil": "ADMIN",
                 "is_staff": "on",
                 "is_superuser": "on",
@@ -179,7 +183,10 @@ class EscaladaDePrivilegioTests(BaseSecretariaMixin, TestCase):
 class CriarContaTests(BaseSecretariaMixin, TestCase):
     def criar(self, tipo="aluno", **dados):
         padrao = {"matricula": "2026001", "first_name": "Davi", "last_name": "Souza", "email": "Davi@Exemplo.com"}
-        return self.client.post(reverse("secretaria:conta_nova", args=[tipo]), {**padrao, **dados})
+        if tipo == "aluno":  # conta de aluno exige as 10 fotos do rosto
+            padrao |= {"fotos_rosto": dez_fotos(), "consentimento_facial": "on"}
+        with motor_falso():
+            return self.client.post(reverse("secretaria:conta_nova", args=[tipo]), {**padrao, **dados})
 
     def test_cria_a_conta_e_mostra_a_senha_uma_vez(self):
         resposta = self.criar()
@@ -195,7 +202,10 @@ class CriarContaTests(BaseSecretariaMixin, TestCase):
         self.assertRedirects(
             self.client.get(reverse("secretaria:senha_provisoria")), reverse("secretaria:contas")
         )
-        self.assertEqual(sorted(self.acoes_de(conta)), sorted([Acao.CONTA_CRIADA, Acao.SENHA_PROVISORIA]))
+        self.assertEqual(
+            sorted(self.acoes_de(conta)),
+            sorted([Acao.CONTA_CRIADA, Acao.SENHA_PROVISORIA, Acao.ROSTO_CADASTRADO]),
+        )
 
         # No primeiro login, a pessoa é levada a criar a própria senha.
         self.client.logout()

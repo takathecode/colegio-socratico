@@ -285,9 +285,9 @@ class ChamadaTests(BaseProfessorMixin, TestCase):
         presenca = Frequencia.objects.get(aula=aula, matricula=self.matricula)
         falta = Frequencia.objects.get(aula=aula, matricula=self.matricula2)
         self.assertTrue(presenca.presente)
-        self.assertEqual(presenca.metodo, Frequencia.Metodo.BIOMETRIA)
+        # A biometria simulada saiu: o navegador não grava mais esse método.
+        self.assertEqual(presenca.metodo, Frequencia.Metodo.MANUAL)
         self.assertFalse(falta.presente)
-        # Falta nunca é registrada como biometria.
         self.assertEqual(falta.metodo, Frequencia.Metodo.MANUAL)
 
     def test_exige_marcacao_de_todos(self):

@@ -9,10 +9,11 @@ from urllib.parse import urlencode
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
-from django.http import Http404
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
 from apps.academico.calculos import EM_RISCO, FREQUENCIA_MINIMA, MEDIA_MINIMA
@@ -23,6 +24,10 @@ from apps.alertas.fila import enfileirar
 from apps.analytics.dados import contar_por_faixa
 from apps.analytics.graficos import distribuicao_de_notas
 from apps.contas.decorators import perfil_requerido
+from apps.contas.foto import tipo_da_imagem
+from apps.reconhecimento import motor
+from apps.reconhecimento import servicos as reconhecimento
+from apps.reconhecimento.models import FotoFacial
 
 from . import servicos
 from .forms import AvaliarJustificativaForm, ChamadaForm, NotasForm, NovaAvaliacaoForm
@@ -231,7 +236,11 @@ def chamada(request):
             data = form.cleaned_data["data_aula"]
             _aula, linhas = servicos.montar_chamada(oferta, data)
             marcacoes, sem_marcacao = ler_marcacoes(request.POST, linhas)
-            if not sem_marcacao:
+            # Resultado da câmera só vale depois que o professor confere e confirma.
+            falta_confirmar = any(linha["leitura"] for linha in linhas) and (
+                request.POST.get("confirmo_reconhecimento") != "sim"
+            )
+            if not sem_marcacao and not falta_confirmar:
                 servicos.salvar_chamada(
                     oferta,
                     data,
@@ -248,12 +257,18 @@ def chamada(request):
                 return redirect(
                     url_com_parametros("professor:chamada", oferta=oferta.pk, data=data.isoformat())
                 )
-            nomes = ", ".join(sem_marcacao[:3])
-            if len(sem_marcacao) > 3:
-                nomes += f" e mais {len(sem_marcacao) - 3}"
-            messages.error(
-                request, f"Marque presença ou falta para todos os alunos. Faltam: {nomes}."
-            )
+            if sem_marcacao:
+                nomes = ", ".join(sem_marcacao[:3])
+                if len(sem_marcacao) > 3:
+                    nomes += f" e mais {len(sem_marcacao) - 3}"
+                messages.error(
+                    request, f"Marque presença ou falta para todos os alunos. Faltam: {nomes}."
+                )
+            else:
+                messages.error(
+                    request,
+                    "A chamada não foi salva. Confira e confirme os resultados do reconhecimento facial.",
+                )
         else:
             messages.error(request, "A chamada não foi salva. Confira os campos destacados.")
         aula, linhas = servicos.montar_chamada(oferta, data)
@@ -273,6 +288,16 @@ def chamada(request):
             }
         )
 
+    if oferta.turma.reconhecimento_facial:
+        # Marca na lista quem ainda não tem as fotos: a câmera não consegue reconhecer.
+        com_fotos = set(
+            FotoFacial.objects.filter(
+                cadastro__aluno_id__in=[linha["matricula"].aluno_id for linha in linhas]
+            ).values_list("cadastro__aluno_id", flat=True)
+        )
+        for linha in linhas:
+            linha["sem_fotos"] = linha["matricula"].aluno_id not in com_fotos
+
     return render(
         request,
         "professor/chamada.html",
@@ -286,8 +311,114 @@ def chamada(request):
             "linhas": linhas,
             "total_presentes": sum(1 for linha in linhas if linha["presente"] is True),
             "total_faltas": sum(1 for linha in linhas if linha["presente"] is False),
+            # A câmera só aparece na turma marcada e na aula de hoje.
+            "com_camera": oferta.turma.reconhecimento_facial and data == hoje,
         },
     )
+
+
+def oferta_com_reconhecimento(professor, pk):
+    """Disciplina do professor em uma turma com reconhecimento facial; senão, 404."""
+    if not str(pk).isdecimal():
+        raise Http404("Disciplina inválida.")
+    return get_object_or_404(
+        servicos.ofertas_do_professor(professor), pk=pk, turma__reconhecimento_facial=True
+    )
+
+
+@never_cache
+@login_required
+@perfil_requerido("PROFESSOR")
+@require_POST
+def reconhecer(request):
+    """Compara os quadros da webcam com os alunos da turma e responde em JSON.
+
+    Reconheceu com pelo menos 95%: guarda uma LeituraFacial (a presença de fato só é gravada
+    quando o professor confirmar a chamada). As imagens da webcam não são guardadas.
+    """
+    oferta = oferta_com_reconhecimento(request.user, request.POST.get("oferta", ""))
+    quadros = request.FILES.getlist("quadros")
+    if len(quadros) != reconhecimento.QUADROS_POR_LEITURA or any(
+        quadro.size > reconhecimento.TAMANHO_MAXIMO_DA_FOTO for quadro in quadros
+    ):
+        return JsonResponse({"mensagem": "Leitura inválida."}, status=400)
+
+    try:
+        rostos = [motor.analisar(quadro.read(), largura_minima=70) for quadro in quadros]
+    except motor.ImagemRecusada as erro:
+        return JsonResponse({"situacao": erro.motivo, "mensagem": erro.mensagem})
+
+    matriculas = reconhecimento.matriculas_da_turma(oferta)
+    turma = reconhecimento.assinaturas_da_turma(matriculas)
+    if not turma:
+        return JsonResponse(
+            {"situacao": "sem_cadastro", "mensagem": "Nenhum aluno desta turma tem fotos cadastradas."}
+        )
+    ranking, reconhecido = reconhecimento.comparar([rosto.assinatura for rosto in rostos], turma)
+
+    por_pk = {matricula.pk: matricula for matricula in matriculas}
+    resposta = {
+        "situacao": "nao_reconhecido",
+        "mensagem": f"Ninguém atingiu {reconhecimento.CONFIANCA_MINIMA:.0f}% de confiança.",
+        "caixa": rostos[-1].caixa,
+        "reconhecido": None,
+        "candidatos": [
+            {
+                "id": pk,
+                "nome": por_pk[pk].aluno.get_full_name() or por_pk[pk].aluno.matricula,
+                "confianca": round(valor, 1),
+                "foto": reverse("professor:rosto", args=[pk]),
+            }
+            for pk, valor in ranking
+        ],
+    }
+    if reconhecido is not None:
+        aluno = por_pk[reconhecido].aluno
+        nome = aluno.get_full_name() or aluno.matricula
+        justificada = Frequencia.objects.filter(
+            aula__oferta=oferta,
+            aula__data=timezone.localdate(),
+            matricula_id=reconhecido,
+            justificativas__isnull=False,
+        ).exists()
+        if justificada:
+            resposta.update(
+                situacao="travada",
+                mensagem=f"{nome} tem falta com justificativa nesta aula, que não pode ser alterada.",
+            )
+        else:
+            leitura = reconhecimento.registrar_leitura(oferta, reconhecido, ranking[0][1])
+            resposta.update(
+                situacao="reconhecido",
+                mensagem=f"{nome} foi reconhecido(a). Confirme ao salvar a chamada.",
+                reconhecido=reconhecido,
+                confianca=round(ranking[0][1], 1),
+                hora=f"{timezone.localtime(leitura.reconhecido_em):%H:%M}",
+            )
+    return JsonResponse(resposta)
+
+
+@login_required
+@perfil_requerido("PROFESSOR")
+def rosto(request, pk):
+    """Foto de frente do cadastro, para a comparação na tela. Só de alunos das turmas do professor."""
+    foto = (
+        FotoFacial.objects.filter(
+            cadastro__aluno__matriculas__pk=pk,
+            cadastro__aluno__matriculas__turma__reconhecimento_facial=True,
+            cadastro__aluno__matriculas__turma__ofertas__professor=request.user,
+        )
+        .order_by("ordem")
+        .first()
+    )
+    if foto is None:
+        raise Http404("Sem foto.")
+    with foto.foto.open("rb") as arquivo:
+        dados = arquivo.read()
+    resposta = HttpResponse(dados, content_type=tipo_da_imagem(dados[:12]) or "application/octet-stream")
+    resposta["Cache-Control"] = "private, no-store"
+    resposta["X-Content-Type-Options"] = "nosniff"
+    return resposta
 
 
 @login_required
@@ -317,11 +448,10 @@ def desempenho(request):
 def ler_marcacoes(dados, linhas):
     """Lê do formulário a presença de cada aluno.
 
-    Cada aluno envia "presenca_<id>" (presente/falta) e "metodo_<id>" (BIOMETRIA/MANUAL).
+    Cada aluno envia "presenca_<id>" (presente/falta) e "metodo_<id>" (FACIAL/MANUAL).
     Só são lidos os alunos da própria turma, e as linhas travadas são ignoradas.
     Retorna ({matricula_id: (presente, metodo)}, [nomes de quem ficou sem marcação]).
     """
-    metodos_validos = {valor for valor, _rotulo in Frequencia.Metodo.choices}
     marcacoes, sem_marcacao = {}, []
     for linha in linhas:
         if linha["travada"]:
@@ -333,8 +463,13 @@ def ler_marcacoes(dados, linhas):
             continue
         presente = escolha == "presente"
         metodo = dados.get(f"metodo_{matricula.pk}")
-        # A biometria é simulada no navegador; uma falta é sempre registrada como manual.
-        if not presente or metodo not in metodos_validos:
+        # O navegador não decide sozinho: "facial" exige uma leitura feita pelo servidor (ou já
+        # estar gravado assim), e "biometria" só se mantém em chamada antiga. Falta é manual.
+        facial = metodo == Frequencia.Metodo.FACIAL and (
+            linha["leitura"] or linha["metodo_gravado"] == Frequencia.Metodo.FACIAL
+        )
+        antigo = metodo == linha["metodo_gravado"] == Frequencia.Metodo.BIOMETRIA
+        if not presente or not (facial or antigo):
             metodo = Frequencia.Metodo.MANUAL
         marcacoes[matricula.pk] = (presente, metodo)
     return marcacoes, sem_marcacao

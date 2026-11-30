@@ -108,6 +108,28 @@
         {% endif %}
       </section>
 
+      {# Fotos do rosto (só contas de aluno) #}
+      {% if conta.perfil == "ALUNO" %}
+        <section class="cartao p-5">
+          <h2 class="font-semibold">Reconhecimento facial</h2>
+          <p class="mt-2 text-sm text-slate-500">
+            {% if cadastro_facial %}Fotos cadastradas em {{ cadastro_facial.consentimento_em|date:"d/m/Y" }}, com o consentimento registrado.{% else %}Sem fotos do rosto: a presença deste aluno só pode ser marcada manualmente.{% endif %}
+          </p>
+          <a href="{% url 'secretaria:conta_rosto' conta.pk %}" class="botao-vidro-claro mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-controle text-sm font-semibold text-primaria">
+            <i data-lucide="scan-face" class="size-4"></i> {% if cadastro_facial %}Refazer as fotos{% else %}Cadastrar fotos{% endif %}
+          </a>
+          {% if cadastro_facial %}
+            <form method="post" action="{% url 'secretaria:conta_rosto_apagar' conta.pk %}" data-enviar-uma-vez
+                  data-confirmar="Apagar as fotos do rosto de {{ conta.get_full_name|default:conta.matricula }}?" class="mt-2">
+              {% csrf_token %}
+              <button type="submit" class="flex h-10 w-full items-center justify-center gap-2 rounded-controle border border-red-200 text-sm font-semibold text-red-800 hover:bg-red-50 pointer-coarse:min-h-toque">
+                <i data-lucide="trash-2" class="size-4"></i> Apagar dados faciais
+              </button>
+            </form>
+          {% endif %}
+        </section>
+      {% endif %}
+
       {# Bloqueio #}
       <section class="cartao p-5">
         <h2 class="font-semibold">Bloqueio por senhas erradas</h2>

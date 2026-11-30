@@ -43,8 +43,8 @@ class OfertaInline(admin.TabularInline):
 
 @admin.register(Turma)
 class TurmaAdmin(admin.ModelAdmin):
-    list_display = ("codigo", "semestre", "periodo", "curso")
-    list_filter = ("semestre", "curso")
+    list_display = ("codigo", "semestre", "periodo", "curso", "reconhecimento_facial")
+    list_filter = ("semestre", "curso", "reconhecimento_facial")
     list_select_related = ("curso",)
     search_fields = ("codigo", "semestre")
     inlines = (OfertaInline,)

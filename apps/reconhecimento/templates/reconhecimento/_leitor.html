@@ -1,0 +1,51 @@
+{# Câmera e comparação ao vivo da chamada (static/js/reconhecimento.js). #}
+<section data-leitor-facial data-url="{% url 'professor:reconhecer' %}" data-oferta="{{ oferta.pk }}" class="cartao mt-4 p-5">
+  <h2 class="font-semibold">Reconhecimento facial</h2>
+  <p class="mt-1 text-xs text-slate-500">Um aluno de cada vez, de frente para a câmera. A presença só é gravada depois que você confirmar a chamada.</p>
+
+  <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+    <div>
+      <div class="relative aspect-4/3 overflow-hidden rounded-cartao bg-marinho">
+        {# O vídeo é espelhado, como num espelho; o desenho por cima é espelhado junto. #}
+        <video data-video autoplay muted playsinline class="size-full -scale-x-100 object-contain"></video>
+        <canvas data-moldura class="pointer-events-none absolute inset-0 size-full -scale-x-100 object-contain" aria-hidden="true"></canvas>
+        <div data-capa class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-white">
+          <i data-lucide="scan-face" class="size-12"></i>
+          <p class="text-sm">Câmera desligada</p>
+        </div>
+      </div>
+      <p data-status aria-live="polite" class="mt-3 min-h-10 text-sm text-slate-600">Pronto para iniciar.</p>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" data-iniciar class="botao-vidro inline-flex h-10 items-center gap-2 rounded-controle px-4 text-sm font-semibold text-white">
+          <i data-lucide="camera" class="size-4"></i> Iniciar reconhecimento
+        </button>
+        <button type="button" data-parar hidden class="botao-vidro-claro inline-flex h-10 items-center gap-2 rounded-controle px-4 text-sm font-semibold text-primaria">
+          <i data-lucide="square" class="size-4"></i> Desligar a câmera
+        </button>
+      </div>
+    </div>
+
+    <div class="rounded-cartao border border-borda p-4">
+      <h3 class="text-sm font-semibold">Comparação com a turma</h3>
+      <div class="mt-3 flex items-center justify-center gap-3">
+        <figure class="w-28 text-center">
+          <canvas data-recorte width="224" height="224" class="size-28 -scale-x-100 rounded-cartao bg-fundo"></canvas>
+          <figcaption class="mt-1 text-xs text-slate-500">Webcam</figcaption>
+        </figure>
+        <div class="flex min-w-20 flex-col items-center text-center">
+          <i data-lucide="arrow-left-right" class="size-5 text-primaria"></i>
+          <p data-confianca class="mt-1 text-2xl font-semibold text-slate-500">—</p>
+          <p class="text-xs text-slate-500">confiança</p>
+        </div>
+        <figure class="w-28 text-center">
+          <img data-melhor-foto alt="" hidden class="size-28 rounded-cartao bg-fundo object-cover">
+          <span data-sem-melhor class="flex size-28 items-center justify-center rounded-cartao bg-fundo text-slate-500"><i data-lucide="user" class="size-8"></i></span>
+          <figcaption data-melhor-nome class="mt-1 truncate text-xs text-slate-500">Cadastro</figcaption>
+        </figure>
+      </div>
+
+      <ul data-ranking class="mt-4 space-y-2"></ul>
+      <p class="mt-3 text-xs text-slate-500">Presença só com 95% ou mais na escala de confiança do sistema.</p>
+    </div>
+  </div>
+</section>

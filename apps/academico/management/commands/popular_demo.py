@@ -176,7 +176,11 @@ class Command(BaseCommand):
         turmas.delete()
         Disciplina.objects.filter(codigo__in=[item[0] for item in DISCIPLINAS]).delete()
         Curso.objects.filter(nome=CURSO).delete()
-        Usuario.objects.filter(matricula__in=self.matriculas_demo).delete()
+        # Quem leciona a turma com reconhecimento facial (criar_turma_cinematica) não é apagado:
+        # a conta é reaproveitada em criar_usuarios.
+        Usuario.objects.filter(matricula__in=self.matriculas_demo).exclude(
+            ofertas__turma__reconhecimento_facial=True
+        ).delete()
 
     def criar_tudo(self):
         curso = Curso.objects.create(nome=CURSO, total_creditos=200)
@@ -234,8 +238,14 @@ class Command(BaseCommand):
             usuarios.append(
                 self.novo_usuario(f"aluno{numero:02d}", Usuario.Perfil.ALUNO, nome, sobrenome)
             )
+        mantidos = {
+            usuario.matricula: usuario
+            for usuario in Usuario.objects.filter(matricula__in=self.matriculas_demo)
+        }
+        novos = [usuario for usuario in usuarios if usuario.matricula not in mantidos]
         criados = {
-            usuario.matricula: usuario for usuario in Usuario.objects.bulk_create(usuarios)
+            **mantidos,
+            **{usuario.matricula: usuario for usuario in Usuario.objects.bulk_create(novos)},
         }
         self.alunos = criados
         return {codigo: criados[matricula] for matricula, _t, _n, _s, codigo in PROFESSORES}

@@ -11,6 +11,9 @@ from django.utils import timezone
 
 from apps.academico.calculos import indicadores_da_turma, resumo_da_oferta
 from apps.academico.models import Aula, Avaliacao, Frequencia, Justificativa, Matricula, Nota, Oferta
+from apps.alertas.regras import avisos_de_presenca
+from apps.reconhecimento.models import LeituraFacial
+from apps.reconhecimento.servicos import leituras_pendentes
 
 
 def ofertas_do_professor(professor):
@@ -146,17 +149,24 @@ def montar_chamada(oferta, data):
             )
         )
 
+    # Reconhecimentos da câmera que ainda esperam a confirmação do professor.
+    leituras = leituras_pendentes(oferta, data)
+
     linhas = []
     for matricula in matriculas_ativas(oferta):
         registro = registros.get(matricula.pk)
-        linhas.append(
-            {
-                "matricula": matricula,
-                "presente": registro.presente if registro else None,  # None = ainda não marcado
-                "metodo": registro.metodo if registro else Frequencia.Metodo.MANUAL,
-                "travada": matricula.pk in travadas,
-            }
-        )
+        travada = matricula.pk in travadas
+        linha = {
+            "matricula": matricula,
+            "presente": registro.presente if registro else None,  # None = ainda não marcado
+            "metodo": registro.metodo if registro else Frequencia.Metodo.MANUAL,
+            "metodo_gravado": registro.metodo if registro else None,
+            "travada": travada,
+            "leitura": None if travada else leituras.get(matricula.pk),
+        }
+        if linha["leitura"]:  # a tela já abre marcada, para o professor confirmar ou corrigir
+            linha["presente"], linha["metodo"] = True, Frequencia.Metodo.FACIAL
+        linhas.append(linha)
     return aula, linhas
 
 
@@ -184,4 +194,20 @@ def salvar_chamada(oferta, data, horas_aula, conteudo, marcacoes):
 
     Frequencia.objects.bulk_create(criar)
     Frequencia.objects.bulk_update(atualizar, ["presente", "metodo"])
+
+    # Chamada confirmada: avisa quem teve a presença pela câmera e descarta as leituras.
+    leituras = list(
+        LeituraFacial.objects.filter(
+            oferta=oferta, data=data, matricula_id__in=marcacoes
+        ).select_related("matricula__aluno")
+    )
+    avisos_de_presenca(
+        aula,
+        [
+            leitura
+            for leitura in leituras
+            if marcacoes[leitura.matricula_id] == (True, Frequencia.Metodo.FACIAL)
+        ],
+    )
+    LeituraFacial.objects.filter(pk__in=[leitura.pk for leitura in leituras]).delete()
     return aula

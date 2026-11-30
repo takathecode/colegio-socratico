@@ -1,11 +1,12 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block titulo %}Chamada{% endblock %}
 {% block breadcrumb %}Chamada{% endblock %}
 
 {% block conteudo %}
   <h1 class="titulo-pagina">Chamada</h1>
-  <p class="subtitulo-pagina">Registre a presença pela biometria simulada ou marque cada aluno manualmente.</p>
+  <p class="subtitulo-pagina">{% if oferta.turma.reconhecimento_facial %}Registre a presença pelo reconhecimento facial ou marque cada aluno manualmente.{% else %}Marque a presença ou a falta de cada aluno.{% endif %}</p>
 
   {# Escolha da disciplina e do dia. Mudar a disciplina recarrega a página (portal.js). #}
   <form method="get" class="mt-4 flex flex-wrap items-center gap-3">
@@ -25,113 +26,114 @@
     {% else %}
       Nenhuma chamada registrada em {{ data|date:"d/m/Y" }}{% if data == hoje %} (hoje){% endif %}. Ao salvar, a aula é criada.
     {% endif %}
+    {% if oferta.turma.reconhecimento_facial and not com_camera %}O reconhecimento facial só funciona na aula de hoje.{% endif %}
   </p>
 
   {% if linhas %}
-    <div data-chamada class="mt-4 grid gap-4 lg:grid-cols-[320px_1fr]">
-      {# Leitor biométrico simulado. A leitura acontece no navegador (portal.js). #}
-      <section class="cartao h-fit p-5 lg:sticky lg:top-24">
-        <h2 class="font-semibold">Leitor biométrico</h2>
-        <p class="mt-1 text-xs text-slate-500">Simulação: cada aluno encosta o dedo no leitor.</p>
+    <div data-chamada>
+      {% if com_camera %}
+        {% include "reconhecimento/_leitor.html" %}
+      {% endif %}
 
-        <div class="mt-4 flex flex-col items-center text-center">
-          <span data-leitor class="flex size-24 items-center justify-center rounded-full bg-primaria-suave text-primaria transition-colors">
-            <i data-lucide="fingerprint" class="size-12"></i>
-          </span>
-          <p data-biometria-status aria-live="polite" class="mt-3 min-h-10 text-sm text-slate-600">Pronto para iniciar a leitura.</p>
-        </div>
-
-        <dl class="mt-3 grid grid-cols-3 gap-2 text-center">
-          <div class="rounded-controle bg-green-50 p-2 text-green-800">
-            <dt class="text-xs">Presentes</dt>
-            <dd data-contador="presente" class="text-lg font-semibold">{{ total_presentes }}</dd>
-          </div>
-          <div class="rounded-controle bg-red-50 p-2 text-red-800">
-            <dt class="text-xs">Faltas</dt>
-            <dd data-contador="falta" class="text-lg font-semibold">{{ total_faltas }}</dd>
-          </div>
-          <div class="rounded-controle bg-fundo p-2 text-slate-600">
-            <dt class="text-xs">A marcar</dt>
-            <dd data-contador="pendente" class="text-lg font-semibold">—</dd>
-          </div>
-        </dl>
-
-        <div class="mt-4 space-y-2">
-          <button type="button" data-iniciar-biometria
-                  class="botao-vidro flex h-10 w-full items-center justify-center gap-2 rounded-controle text-sm font-semibold text-white disabled:cursor-wait disabled:bg-slate-300">
-            <i data-lucide="scan-line" class="size-4"></i> Iniciar leitura biométrica
-          </button>
+      <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[320px_1fr]">
+        <section class="cartao h-fit p-5 lg:sticky lg:top-24">
+          <h2 class="font-semibold">Resumo</h2>
+          <dl class="mt-3 grid grid-cols-3 gap-2 text-center">
+            <div class="rounded-controle bg-green-50 p-2 text-green-800">
+              <dt class="text-xs">Presentes</dt>
+              <dd data-contador="presente" class="text-lg font-semibold">{{ total_presentes }}</dd>
+            </div>
+            <div class="rounded-controle bg-red-50 p-2 text-red-800">
+              <dt class="text-xs">Faltas</dt>
+              <dd data-contador="falta" class="text-lg font-semibold">{{ total_faltas }}</dd>
+            </div>
+            <div class="rounded-controle bg-fundo p-2 text-slate-600">
+              <dt class="text-xs">A marcar</dt>
+              <dd data-contador="pendente" class="text-lg font-semibold">—</dd>
+            </div>
+          </dl>
           <button type="button" data-todos-presentes
-                  class="botao-vidro-claro flex h-10 w-full items-center justify-center gap-2 rounded-controle text-sm font-semibold text-primaria disabled:cursor-wait disabled:text-slate-400">
+                  class="botao-vidro-claro mt-4 flex h-10 w-full items-center justify-center gap-2 rounded-controle text-sm font-semibold text-primaria">
             <i data-lucide="check-check" class="size-4"></i> Marcar todos como presentes
           </button>
-        </div>
-        <p class="mt-3 text-xs text-slate-500">Cerca de 9 em cada 10 leituras são reconhecidas. Quem não for reconhecido fica com falta: confira antes de salvar.</p>
-      </section>
+          <p data-chamada-aviso aria-live="polite" class="mt-3 text-xs text-slate-500">Confira as marcações antes de salvar.</p>
+        </section>
 
-      <form method="post" action="?oferta={{ oferta.pk }}&data={{ data|date:'Y-m-d' }}" data-carregando
-            class="cartao p-5">
-        {% csrf_token %}
-        <input type="hidden" name="oferta" value="{{ oferta.pk }}">
-        {{ form.data_aula }}
-        {% for erro in form.data_aula.errors %}<p class="mb-3 text-sm text-perigo">{{ erro }}</p>{% endfor %}
+        <form method="post" action="?oferta={{ oferta.pk }}&data={{ data|date:'Y-m-d' }}" data-carregando
+              data-form-chamada class="cartao p-5">
+          {% csrf_token %}
+          <input type="hidden" name="oferta" value="{{ oferta.pk }}">
+          {{ form.data_aula }}
+          {% for erro in form.data_aula.errors %}<p class="mb-3 text-sm text-perigo">{{ erro }}</p>{% endfor %}
 
-        <div class="grid gap-4 sm:grid-cols-[140px_1fr]">
-          {% include "componentes/campo_form.html" with campo=form.horas_aula %}
-          {% include "componentes/campo_form.html" with campo=form.conteudo %}
-        </div>
+          <div class="grid gap-4 sm:grid-cols-[140px_1fr]">
+            {% include "componentes/campo_form.html" with campo=form.horas_aula %}
+            {% include "componentes/campo_form.html" with campo=form.conteudo %}
+          </div>
 
-        <h2 class="mt-5 font-semibold">{{ oferta.disciplina.nome }} · Turma {{ oferta.turma.codigo }}</h2>
-        <p class="mt-1 text-sm text-slate-500">{{ linhas|length }} aluno{{ linhas|length|pluralize }} · {{ data|date:"l, d/m/Y"|capfirst }}</p>
+          <h2 class="mt-5 font-semibold">{{ oferta.disciplina.nome }} · Turma {{ oferta.turma.codigo }}</h2>
+          <p class="mt-1 text-sm text-slate-500">{{ linhas|length }} aluno{{ linhas|length|pluralize }} · {{ data|date:"l, d/m/Y"|capfirst }}</p>
 
-        <ul class="mt-3 space-y-1">
-          {% for linha in linhas %}
-            {% with aluno=linha.matricula.aluno pk=linha.matricula.pk %}
-              <li {% if not linha.travada %}data-aluno="{{ aluno.get_full_name|default:aluno.matricula }}"{% endif %}
-                  class="flex flex-wrap items-center justify-between gap-3 rounded-controle border-b border-borda px-2 py-2.5 transition-colors">
-                <div class="min-w-0 flex-1">
-                  <p class="text-sm font-medium">{{ aluno.get_full_name|default:aluno.matricula }}</p>
-                  <p class="mt-0.5 text-xs text-slate-500">
-                    RA {{ aluno.matricula }} ·
-                    <span data-rotulo-metodo>{% if linha.presente is None %}Sem marcação{% elif linha.presente and linha.metodo == "BIOMETRIA" %}Biometria{% else %}Manual{% endif %}</span>
-                  </p>
-                </div>
-                {% if linha.travada %}
-                  <div class="text-right">
-                    {% include "componentes/selo.html" with situacao="Falta com justificativa" %}
-                    <p class="mt-1 text-xs text-slate-500">Não pode ser alterada</p>
+          <ul class="mt-3 space-y-1">
+            {% for linha in linhas %}
+              {% with aluno=linha.matricula.aluno pk=linha.matricula.pk %}
+                <li {% if linha.travada %}data-travada{% else %}data-aluno="{{ aluno.get_full_name|default:aluno.matricula }}" data-aluno-id="{{ pk }}"{% endif %}
+                    {% if linha.leitura %}data-leitura="{{ linha.leitura.confianca|floatformat:0 }}% às {{ linha.leitura.reconhecido_em|time:'H:i' }}"{% endif %}
+                    class="flex flex-wrap items-center justify-between gap-3 rounded-controle border-b border-borda px-2 py-2.5 transition-colors">
+                  <div class="min-w-0 flex-1">
+                    <p class="text-sm font-medium">{{ aluno.get_full_name|default:aluno.matricula }}</p>
+                    <p class="mt-0.5 text-xs text-slate-500">
+                      RA {{ aluno.matricula }} ·
+                      <span data-rotulo-metodo>{% if linha.leitura %}Reconhecimento facial · {{ linha.leitura.confianca|floatformat:0 }}% às {{ linha.leitura.reconhecido_em|time:"H:i" }} (a confirmar){% elif linha.presente is None %}Sem marcação{% elif linha.presente and linha.metodo == "FACIAL" %}Reconhecimento facial{% elif linha.presente and linha.metodo == "BIOMETRIA" %}Biometria{% else %}Manual{% endif %}</span>
+                      {% if linha.sem_fotos %}· <span class="text-amber-800">sem fotos cadastradas</span>{% endif %}
+                    </p>
                   </div>
-                {% else %}
-                  <input type="hidden" name="metodo_{{ pk }}" value="{{ linha.metodo }}" data-metodo>
-                  <fieldset class="flex overflow-hidden rounded-controle border border-borda">
-                    <legend class="sr-only">Presença de {{ aluno.get_full_name|default:aluno.matricula }}</legend>
-                    <label class="cursor-pointer">
-                      <input type="radio" name="presenca_{{ pk }}" value="presente" class="peer sr-only" {% if linha.presente is True %}checked{% endif %}>
-                      <span class="flex h-9 items-center gap-1.5 px-3 text-sm font-medium text-slate-600 peer-checked:bg-green-700 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-inset peer-focus-visible:ring-primaria">
-                        <i data-lucide="check" class="size-4"></i> Presente
-                      </span>
-                    </label>
-                    <label class="cursor-pointer border-l border-borda">
-                      <input type="radio" name="presenca_{{ pk }}" value="falta" class="peer sr-only" {% if linha.presente is False %}checked{% endif %}>
-                      <span class="flex h-9 items-center gap-1.5 px-3 text-sm font-medium text-slate-600 peer-checked:bg-perigo peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-inset peer-focus-visible:ring-primaria">
-                        <i data-lucide="x" class="size-4"></i> Falta
-                      </span>
-                    </label>
-                  </fieldset>
-                {% endif %}
-              </li>
-            {% endwith %}
-          {% endfor %}
-        </ul>
+                  {% if linha.travada %}
+                    <div class="text-right">
+                      {% include "componentes/selo.html" with situacao="Falta com justificativa" %}
+                      <p class="mt-1 text-xs text-slate-500">Não pode ser alterada</p>
+                    </div>
+                  {% else %}
+                    <input type="hidden" name="metodo_{{ pk }}" value="{{ linha.metodo }}" data-metodo>
+                    <fieldset class="flex overflow-hidden rounded-controle border border-borda">
+                      <legend class="sr-only">Presença de {{ aluno.get_full_name|default:aluno.matricula }}</legend>
+                      <label class="cursor-pointer">
+                        <input type="radio" name="presenca_{{ pk }}" value="presente" class="peer sr-only" {% if linha.presente is True %}checked{% endif %}>
+                        <span class="flex h-9 items-center gap-1.5 px-3 text-sm font-medium text-slate-600 peer-checked:bg-green-700 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-inset peer-focus-visible:ring-primaria">
+                          <i data-lucide="check" class="size-4"></i> Presente
+                        </span>
+                      </label>
+                      <label class="cursor-pointer border-l border-borda">
+                        <input type="radio" name="presenca_{{ pk }}" value="falta" class="peer sr-only" {% if linha.presente is False %}checked{% endif %}>
+                        <span class="flex h-9 items-center gap-1.5 px-3 text-sm font-medium text-slate-600 peer-checked:bg-perigo peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-inset peer-focus-visible:ring-primaria">
+                          <i data-lucide="x" class="size-4"></i> Falta
+                        </span>
+                      </label>
+                    </fieldset>
+                  {% endif %}
+                </li>
+              {% endwith %}
+            {% endfor %}
+          </ul>
 
-        <div class="mt-4 flex justify-end">
-          {% include "componentes/botao_enviar.html" with texto="Salvar chamada" texto_carregando="Salvando..." icone="save" compacto=True %}
-        </div>
-      </form>
+          <div class="mt-4 flex justify-end">
+            {% include "componentes/botao_enviar.html" with texto="Salvar chamada" texto_carregando="Salvando..." icone="save" compacto=True %}
+          </div>
+
+          {# Fica depois do botão principal (o portal.js marca o primeiro como "carregando"). #}
+          {% if oferta.turma.reconhecimento_facial %}
+            {% include "componentes/modal.html" with id="janela-confirmar" titulo="Confirmar chamada" subtitulo="Os resultados da câmera procedem?" conteudo="reconhecimento/_confirmar.html" %}
+          {% endif %}
+        </form>
+      </div>
     </div>
   {% else %}
     <section class="cartao mt-4 p-5">
       {% include "componentes/vazio.html" with titulo="Nenhum aluno ativo nesta turma" texto="Os alunos aparecerão aqui quando forem matriculados." icone="users" %}
     </section>
   {% endif %}
+{% endblock %}
+
+{% block scripts %}
+  {% if oferta.turma.reconhecimento_facial %}<script src="{% static 'js/reconhecimento.js' %}"></script>{% endif %}
 {% endblock %}

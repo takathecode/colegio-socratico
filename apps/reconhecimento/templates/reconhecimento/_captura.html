@@ -1,0 +1,49 @@
+{# Captura das 10 fotos do rosto (static/js/rosto.js). Usada dentro do formulário da Secretaria. #}
+<fieldset data-captura data-url="{% url 'secretaria:conferir_foto' %}" class="mt-6 border-t border-borda pt-5">
+  <legend class="sr-only">Fotos para reconhecimento facial</legend>
+  <h2 class="font-semibold">Fotos para reconhecimento facial</h2>
+  <p class="mt-1 text-sm text-slate-500">10 fotos do aluno em ângulos diferentes, com boa luz, só o rosto dele na imagem e sem óculos escuros ou boné.</p>
+
+  <label class="mt-3 flex items-start gap-2 rounded-controle border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-900">
+    <input type="checkbox" name="consentimento_facial" required {% if form.consentimento_facial.value %}checked{% endif %}
+           class="mt-0.5 size-4 rounded border-borda accent-primaria">
+    O aluno (ou o responsável, se menor de idade) autorizou guardar fotos do rosto para o registro de presença (LGPD).
+  </label>
+  {% for erro in form.consentimento_facial.errors %}<p class="mt-1 text-sm text-perigo">{{ erro }}</p>{% endfor %}
+
+  <div class="mt-4 grid gap-4 sm:grid-cols-2">
+    <div>
+      <div class="relative aspect-4/3 overflow-hidden rounded-cartao bg-marinho">
+        <video data-video autoplay muted playsinline class="size-full -scale-x-100 object-contain"></video>
+        <div data-capa class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-white">
+          <i data-lucide="camera-off" class="size-10"></i>
+          <p class="text-sm">Câmera desligada</p>
+        </div>
+      </div>
+      <p data-pose class="mt-3 text-sm font-semibold text-marinho"></p>
+      <p data-status aria-live="polite" class="mt-1 min-h-10 text-sm text-slate-600"></p>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" data-ligar class="botao-vidro-claro inline-flex h-10 items-center gap-2 rounded-controle px-4 text-sm font-semibold text-primaria">
+          <i data-lucide="video" class="size-4"></i> Ligar a câmera
+        </button>
+        <button type="button" data-tirar disabled class="botao-vidro inline-flex h-10 items-center gap-2 rounded-controle px-4 text-sm font-semibold text-white disabled:opacity-60">
+          <i data-lucide="camera" class="size-4"></i> Tirar foto
+        </button>
+        <label class="botao-vidro-claro inline-flex h-10 cursor-pointer items-center gap-2 rounded-controle px-4 text-sm font-semibold text-primaria">
+          <i data-lucide="upload" class="size-4"></i> Enviar arquivos
+          <input data-arquivos type="file" accept="image/jpeg,image/png" multiple class="sr-only">
+        </label>
+      </div>
+    </div>
+
+    <div>
+      <p class="text-sm font-medium"><span data-total>0</span> de 10 fotos aceitas</p>
+      <ul data-miniaturas class="mt-2 grid grid-cols-5 gap-2"></ul>
+      <p class="mt-2 text-xs text-slate-500">Clique em uma foto para removê-la.</p>
+    </div>
+  </div>
+
+  <div data-campos>
+    {% for foto in form.fotos_enviadas %}<input type="hidden" name="fotos_rosto" value="{{ foto }}">{% endfor %}
+  </div>
+</fieldset>

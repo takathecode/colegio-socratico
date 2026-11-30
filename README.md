@@ -6,7 +6,7 @@ Sistema acadêmico em Django, com banco PostgreSQL no Supabase e uma área para 
 
 - **Aluno:** painel com gráfico de notas, boletim (com PDF), frequência, justificativa de faltas
   com anexo, calendário, mensagens e financeiro (simulado).
-- **Professor:** turmas, lançamento de notas, chamada com simulação de biometria, avaliação de
+- **Professor:** turmas, lançamento de notas, chamada manual e por reconhecimento facial (OpenCV, na turma Cinemática), avaliação de
   justificativas, gráfico de desempenho, relatórios da disciplina e videochamada com a coordenação.
 - **Coordenação:** visão geral, alunos em risco de evasão (modelo de machine learning), matrícula
   dos alunos nas turmas, professores das disciplinas, turmas e disciplinas, relatórios em PDF e
@@ -99,6 +99,7 @@ python manage.py createsuperuser    # conta de administrador: matrícula admin01
 ```powershell
 python manage.py popular_demo      # 1 coordenador, 6 professores, 2 turmas e 40 alunos fictícios
 python manage.py treinar_modelo    # treina o modelo de evasão e calcula o risco de cada aluno
+python manage.py criar_turma_cinematica   # turma com chamada por reconhecimento facial
 ```
 
 - O `popular_demo` só roda com `DEBUG=True`. Rodar de novo apaga e recria apenas os dados de
@@ -246,6 +247,7 @@ apps/coordenacao/  área da coordenação     → /coordenacao/
 apps/secretaria/   área da Secretaria (contas e senhas) → /secretaria/
 apps/mensagens/    caixa de mensagens      → /mensagens/
 apps/videochamadas/ videochamadas (Jitsi Meet) entre coordenação e professores → /videochamadas/
+apps/reconhecimento/ reconhecimento facial da chamada (OpenCV: YuNet + SFace)
 apps/alertas/      alertas, sino de notificações e tarefas do Celery → /alertas/
 apps/analytics/    gráficos (matplotlib) e módulo preditivo (scikit-learn)
 apps/relatorios/   PDF (reportlab) e Excel (pandas) → /relatorios/
@@ -268,4 +270,5 @@ docs/              documentação para a apresentação
 | [docs/API.md](docs/API.md) | API REST: token, endpoints e exemplos |
 | [docs/SEGURANCA.md](docs/SEGURANCA.md) | Login, perfis (incluindo a Secretaria), redefinição de senha, auditoria e proteção dos dados |
 | [docs/VIDEOCHAMADA.md](docs/VIDEOCHAMADA.md) | Videochamada entre coordenação e professores |
+| [docs/RECONHECIMENTO_FACIAL.md](docs/RECONHECIMENTO_FACIAL.md) | Chamada por reconhecimento facial com OpenCV |
 | [docs/VERCEL.md](docs/VERCEL.md) | Publicação na internet (Vercel): variáveis, Cron e passo a passo |

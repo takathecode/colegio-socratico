@@ -166,6 +166,8 @@ class RegistroDeAuditoria(models.Model):
         DESBLOQUEIO = "DESBLOQUEIO", "Login desbloqueado"
         DESATIVACAO = "DESATIVACAO", "Conta desativada"
         REATIVACAO = "REATIVACAO", "Conta reativada"
+        ROSTO_CADASTRADO = "ROSTO_CADASTRADO", "Fotos faciais cadastradas"
+        ROSTO_APAGADO = "ROSTO_APAGADO", "Dados faciais apagados"
 
     # SET_NULL no autor: o registro continua existindo mesmo se a conta de quem fez sumir.
     # Vazio também quando quem fez não estava logado (ex.: pedido de link pela tela pública).

@@ -11,6 +11,7 @@ Avisos na hora, disparados por uma ação de alguém:
 - Justificativa aprovada ou rejeitada   -> aluno         (Informativo ou Em atenção)
 - Mensagem nova na caixa de mensagens   -> quem recebe   (Informativo, um aviso por conversa)
 - Convite para videochamada            -> convidado     (Informativo, um aviso por chamada)
+- Presença por reconhecimento facial    -> aluno         (Informativo, quando a chamada é salva)
 
 Os limites são os mesmos do selo de situação (apps/academico/calculos.py), então o alerta
 concorda com o que as outras telas mostram. Só os alertas "Em risco" vão por e-mail.
@@ -237,6 +238,35 @@ def avisos_de_notas(avaliacao):
             for nota in notas
         ]
     )
+
+
+def avisos_de_presenca(aula, leituras):
+    """Conta a cada aluno reconhecido pela câmera que a presença foi confirmada.
+
+    leituras: LeituraFacial que viraram presença. O horário do aviso é o do reconhecimento,
+    e não o do clique em salvar.
+    """
+    disciplina = aula.oferta.disciplina.nome
+    turma = aula.oferta.turma.codigo
+    alertas = []
+    for leitura in leituras:
+        quando = timezone.localtime(leitura.reconhecido_em)
+        alertas.append(
+            Alerta(
+                destinatario=leitura.matricula.aluno,
+                tipo=Alerta.Tipo.PRESENCA_FACIAL,
+                gravidade=Alerta.Gravidade.INFORMATIVO,
+                titulo=f"Presença registrada em {disciplina}"[:120],
+                texto=(
+                    f"Você teve presença na aula de {disciplina} (turma {turma}) de "
+                    f"{aula.data:%d/%m/%Y}. Reconhecimento facial feito em "
+                    f"{quando:%d/%m/%Y} às {quando:%H:%M}."
+                ),
+                link=reverse("aluno:frequencia"),
+                chave=f"presenca-{aula.pk}-{leitura.matricula_id}",
+            )
+        )
+    return salvar_alertas(alertas)
 
 
 def aviso_de_justificativa(justificativa):

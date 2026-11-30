@@ -55,6 +55,7 @@ versão no computador e na Vercel, e o arquivo só abre na mesma versão.
    | `USAR_HTTPS` | `True` |
    | `DATABASE_URL` | Painel do Supabase > *Connect* > **Transaction pooler** > URI (porta **6543**), com a senha e `?sslmode=require` no fim |
    | `CELERY_SEM_REDIS` | `True` |
+   | `VERCEL_SUPPORT_LARGE_FUNCTIONS` | `1` (obrigatória por causa do OpenCV; veja "Tamanho do pacote") |
    | `CRON_SECRET` | `python -c "import secrets; print(secrets.token_urlsafe(32))"` |
    | `SITE_URL` | o endereço final, ex.: `https://colegio-socratico.vercel.app` (links dos e-mails; o antigo `ENDERECO_DO_SITE` ainda funciona) |
    | `EMAIL_BACKEND` | `django.core.mail.backends.smtp.EmailBackend` |
@@ -90,9 +91,11 @@ versão no computador e na Vercel, e o arquivo só abre na mesma versão.
   provisória).
 - **Limite de pedidos de link:** fica no banco (tabela `PedidoDeSenha`), e não na memória, porque
   cada pedido pode cair numa cópia diferente da função.
-- **Tamanho do pacote:** o limite da função Python é de 500 MB. pandas, scikit-learn, scipy e
-  matplotlib são os maiores, e o projeto fica abaixo do limite. Se uma biblioteca nova estourar,
-  o build avisa.
+- **Tamanho do pacote:** o limite padrão da função Python é de 500 MB, e com o reconhecimento
+  facial o projeto passa dele (cerca de 600 MB: as bibliotecas para Linux somam 558 MB, 173 MB
+  só do OpenCV, mais 37 MB do modelo). Antes de publicar, defina
+  `VERCEL_SUPPORT_LARGE_FUNCTIONS=1`, que liga o modo *Large Functions* (beta, até 5 GB; exige
+  Fluid compute). Ainda não foi testado em um deploy: teste primeiro em uma branch (Preview).
 - **Primeiro pedido mais lento:** quando a função está "fria", o Django e o pandas levam alguns
   segundos para carregar.
 - **Redis/Upstash:** não é necessário na Vercel. Com `CELERY_SEM_REDIS=True`, nada usa fila.

@@ -15,4 +15,7 @@ urlpatterns = [
     path("contas/<int:pk>/desbloquear/", views.conta_desbloquear, name="conta_desbloquear"),
     path("contas/<int:pk>/ativar/", views.conta_alternar_ativa, name="conta_alternar_ativa"),
     path("senha-provisoria/", views.senha_provisoria, name="senha_provisoria"),
+    path("fotos/conferir/", views.conferir_foto, name="conferir_foto"),
+    path("contas/<int:pk>/rosto/", views.conta_rosto, name="conta_rosto"),
+    path("contas/<int:pk>/rosto/apagar/", views.conta_rosto_apagar, name="conta_rosto_apagar"),
 ]

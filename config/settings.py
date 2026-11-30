@@ -90,6 +90,7 @@ INSTALLED_APPS = [
     "apps.api",
     "apps.videochamadas",
     "apps.secretaria",
+    "apps.reconhecimento",
 ]
 
 MIDDLEWARE = [
@@ -232,6 +233,12 @@ DEFAULT_FROM_EMAIL = os.getenv(
 
 # Modelo de evasão treinado pelo comando treinar_modelo. A pasta ml/ fica fora do Git.
 MODELO_EVASAO = BASE_DIR / "ml" / "modelo_evasao.joblib"
+
+# Chamada por reconhecimento facial (apps/reconhecimento): similaridade de cosseno que vale 95%
+# na escala de confiança. Quanto maior, mais rígido. O limite padrão do OpenCV é 0,363.
+RECONHECIMENTO_SIMILARIDADE_95 = float(os.getenv("RECONHECIMENTO_SIMILARIDADE_95", "") or "0.50")
+if not 0.37 <= RECONHECIMENTO_SIMILARIDADE_95 < 1:
+    raise ImproperlyConfigured("RECONHECIMENTO_SIMILARIDADE_95 precisa estar entre 0.37 e 0.99.")
 
 # Endereço do sistema, usado para montar os links dos e-mails (redefinição de senha e alertas).
 # Vem sempre daqui, e nunca do cabeçalho "Host" do pedido: quem forjasse esse cabeçalho faria

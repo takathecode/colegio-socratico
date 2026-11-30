@@ -45,7 +45,8 @@ npm run css:dev                                   # recompila sozinho a cada alt
 
 ## Stack (exigida pelo professor — não trocar)
 django, djangorestframework, django-filter, psycopg2-binary, dj-database-url, python-dotenv,
-pandas, openpyxl, scikit-learn, joblib, matplotlib, reportlab, celery, redis, drf-spectacular.
+pandas, openpyxl, scikit-learn, joblib, matplotlib, reportlab, celery, redis, drf-spectacular,
+opencv-python-headless (reconhecimento facial, pedido pelo professor).
 Front-end: templates Django + **Tailwind CSS** (compilado pelo Node: `assets/tailwind.css` gera
 `static/css/app.css`) + JavaScript puro (`static/js/portal.js`; a sala de vídeo usa `static/js/chamada.js`,
 carregado pelo bloco `scripts` do `esqueleto.html`). Sem React/Vue.
@@ -64,6 +65,7 @@ apps/alertas/      modelo Alerta, notificações e tarefas Celery
 apps/relatorios/   geração de PDF (reportlab) e Excel (pandas)
 apps/mensagens/    caixa de mensagens interna (mesma tela para todos os perfis do portal) → /mensagens/
 apps/videochamadas/ videochamada própria (WebRTC, Jitsi como plano B) entre coordenação e professores → /videochamadas/
+apps/reconhecimento/ reconhecimento facial com OpenCV (docs/RECONHECIMENTO_FACIAL.md)
 apps/financeiro/   modelo Mensalidade (extra e simulado; a tela fica em apps/aluno)
 apps/api/          serializers, viewsets e rotas da API REST → /api/ e /api/docs/
 templates/         esqueleto.html, base.html, 403.html, componentes/ (parciais reutilizáveis)
@@ -90,7 +92,7 @@ ml/                modelo treinado (.joblib), versionado para a Vercel (treinou 
 ## Funções por perfil
 - **Aluno:** painel, notas e boletim (PDF), frequência, justificar ausência (com anexo),
   calendário acadêmico, mensagens, financeiro (opcional/extra).
-- **Professor:** minhas turmas, lançar notas, chamada com "simulação de biometria",
+- **Professor:** minhas turmas, lançar notas, chamada (manual; reconhecimento facial na turma Cinemática),
   avaliar justificativas, gráficos de desempenho da turma, mensagens, videochamada com a coordenação.
 - **Coordenador:** visão geral, alunos em risco de evasão, matrícula dos alunos nas turmas,
   professores das disciplinas, turmas e disciplinas, relatórios PDF/Excel, central de alertas,
@@ -211,3 +213,5 @@ ml/                modelo treinado (.joblib), versionado para a Vercel (treinou 
     Chrome). O vidro continua só nas barras e nos botões.
 - [ ] 14. Publicação na Vercel (configuração pronta; falta criar o projeto na Vercel e publicar)
   - Decisões: suporte nativo da Vercel ao Django (detecta o `manage.py` e usa o `WSGI_APPLICATION`), sem `builds`/`routes` e sem biblioteca nova; `STATIC_ROOT = staticfiles/` faz a Vercel rodar o `collectstatic` no build e servir pelo CDN (sem WhiteNoise); `CELERY_SEM_REDIS=True` na Vercel e rotina das 6h pelo Cron do `vercel.json` (`0 9 * * *` UTC) chamando `GET /tarefas/rotina-diaria/` (`apps/alertas/cron.py`, fora de namespace e da varredura de permissões, com testes próprios em `test_cron.py`), protegido por `Authorization: Bearer <CRON_SECRET>` com `secrets.compare_digest` e 404 sem segredo ou com `CRON_SECRET` vazio; modelo `ml/modelo_evasao.joblib` versionado (1,3 MB, mesma versão do scikit-learn do `requirements.txt`); `DATABASE_URL` na porta 6543 (Transaction pooler) liga `CONN_MAX_AGE=0` e `DISABLE_SERVER_SIDE_CURSORS`; `VERCEL_URL` e `VERCEL_PROJECT_PRODUCTION_URL` entram sozinhos no `ALLOWED_HOSTS`; `maxDuration` 60 s; Python 3.12 (`.python-version`); migrações continuam sendo aplicadas do computador; o `Claude Setup.exe` que entrou por engano no commit "Ajustes" saiu do repositório (`*.exe` no `.gitignore`); passo a passo e variáveis em `docs/VERCEL.md`. E-mail real depende de um SMTP (sem ele, só no log).
+- [ ] 15. Chamada por reconhecimento facial (código pronto e testado; falta aplicar no Supabase e calibrar com os 5 alunos)
+  - Decisões: app novo `reconhecimento` com OpenCV (YuNet + SFace, modelos em `apps/reconhecimento/modelos/`); a câmera é do navegador e o servidor compara 3 quadros; os "95%" são uma escala de confiança calibrada (cosseno 0,50 = 95%, `RECONHECIMENTO_SIMILARIDADE_95`), não a similaridade bruta; só turmas com `Turma.reconhecimento_facial` (comando `criar_turma_cinematica`, curso Física, `prof01`); 10 fotos e consentimento obrigatórios em toda conta nova de aluno; o reconhecimento fica pendente (`LeituraFacial`) até o professor confirmar, e só então grava `Frequencia.Metodo.FACIAL` e avisa o aluno com dia e hora; a biometria simulada saiu (registros antigos continuam); o `popular_demo` mantém a conta de quem leciona a turma facial; o pacote passa dos 500 MB da Vercel, que precisa de `VERCEL_SUPPORT_LARGE_FUNCTIONS=1` (não testado em deploy); migrações `academico/0003`, `alertas/0004`, `contas/0006` e `reconhecimento/0001` AINDA NÃO aplicadas no Supabase.
