@@ -198,10 +198,15 @@ document.addEventListener("click", (evento) => {
 });
 
 // Filtros e buscas (formulários GET) também trocam a página inteira.
-document.querySelectorAll('main form:not([method]), main form[method="get"]').forEach((formulario) => {
-  formulario.addEventListener("submit", () => {
-    if (!formulario.target) mostrarEsqueleto();
-  });
+// O aviso fica no document (e não no formulário) para rodar DEPOIS dos outros scripts: assim
+// dá para saber se algum deles cancelou o envio. Ex.: o chat da videochamada é um formulário
+// sem method, mas a mensagem vai pelo WebRTC (preventDefault) e a página não troca; sem essa
+// conferência, a sala inteira sumia atrás do esqueleto e parecia que a página tinha recarregado.
+document.addEventListener("submit", (evento) => {
+  const formulario = evento.target;
+  if (evento.defaultPrevented || !formulario.closest("main") || formulario.target) return;
+  const metodo = (formulario.getAttribute("method") || "get").toLowerCase();
+  if (metodo === "get") mostrarEsqueleto();
 });
 
 // --- Janelas modais (elemento <dialog>) ---
