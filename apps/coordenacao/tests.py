@@ -5,6 +5,7 @@ As contas de acesso (criar, senha, desativar) são da Secretaria: testes em apps
 
 from datetime import timedelta
 from decimal import Decimal
+from urllib.parse import urlencode
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
@@ -17,6 +18,7 @@ from apps.academico.models import (
     Avaliacao,
     Curso,
     Disciplina,
+    Entrega,
     Frequencia,
     Matricula,
     Nota,
@@ -26,7 +28,7 @@ from apps.academico.models import (
 
 Usuario = get_user_model()
 
-TELAS = ("painel", "risco", "alunos", "professores", "turmas", "disciplinas")
+TELAS = ("painel", "risco", "alunos", "professores", "turmas", "cursos", "curso_novo")
 HASH_RAPIDO = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 
 
@@ -95,9 +97,10 @@ class PermissoesTests(BaseCoordenacaoMixin, TestCase):
                 self.assertEqual(self.client.get(reverse(f"coordenacao:{tela}")).status_code, 200)
         for rota, pk in (
             ("turma", self.turma.pk),
+            ("aluno", self.aluno.pk),
             ("aluno_editar", self.aluno.pk),
             ("oferta_editar", self.oferta.pk),
-            ("disciplina_editar", self.matematica.pk),
+            ("curso_editar", self.curso.pk),
         ):
             with self.subTest(rota=rota):
                 resposta = self.client.get(reverse(f"coordenacao:{rota}", args=[pk]))
@@ -272,38 +275,221 @@ class TurmasEDisciplinasTests(BaseCoordenacaoMixin, TestCase):
         self.assertRedirects(self.client.post(url), reverse("coordenacao:turmas"))
         self.assertFalse(Turma.objects.filter(pk=self.turma_vazia.pk).exists())
 
-    def test_disciplina_crud(self):
-        dados = {
-            "curso": self.curso.pk,
-            "codigo": "HIS1",
-            "nome": "História",
-            "creditos": 2,
-            "carga_horaria": 30,
-        }
-        self.client.post(reverse("coordenacao:disciplina_nova"), dados)
-        historia = Disciplina.objects.get(codigo="HIS1")
 
-        self.client.post(
-            reverse("coordenacao:disciplina_editar", args=[historia.pk]),
-            {**dados, "nome": "História da Ciência"},
-        )
-        historia.refresh_from_db()
-        self.assertEqual(historia.nome, "História da Ciência")
 
-        self.client.post(reverse("coordenacao:disciplina_excluir", args=[historia.pk]))
-        self.assertFalse(Disciplina.objects.filter(pk=historia.pk).exists())
+def dados_do_curso(nome, disciplinas, existentes=()):
+    """Monta o POST da tela do curso: o curso e as linhas do formset de disciplinas.
 
-    def test_disciplina_oferecida_nao_troca_de_curso(self):
-        resposta = self.client.post(
-            reverse("coordenacao:disciplina_editar", args=[self.matematica.pk]),
+    existentes: [(disciplina, {"DELETE": "on", ...})] para as linhas já salvas.
+    disciplinas: [(codigo, nome, creditos, carga)] para as linhas novas.
+    """
+    dados = {"nome": nome, "total_creditos": 200}
+    numero = 0
+    for disciplina, extras in existentes:
+        dados.update(
             {
-                "curso": self.outro_curso.pk,
-                "codigo": "MAT1",
-                "nome": "Matemática",
-                "creditos": 4,
-                "carga_horaria": 40,
-            },
+                f"disciplinas-{numero}-id": disciplina.pk,
+                f"disciplinas-{numero}-codigo": disciplina.codigo,
+                f"disciplinas-{numero}-nome": disciplina.nome,
+                f"disciplinas-{numero}-creditos": disciplina.creditos,
+                f"disciplinas-{numero}-carga_horaria": disciplina.carga_horaria,
+                **{f"disciplinas-{numero}-{chave}": valor for chave, valor in extras.items()},
+            }
         )
-        self.assertIn("curso", resposta.context["form"].errors)
-        self.matematica.refresh_from_db()
-        self.assertEqual(self.matematica.curso, self.curso)
+        numero += 1
+    for codigo, nome_disciplina, creditos, carga in disciplinas:
+        dados.update(
+            {
+                f"disciplinas-{numero}-codigo": codigo,
+                f"disciplinas-{numero}-nome": nome_disciplina,
+                f"disciplinas-{numero}-creditos": creditos,
+                f"disciplinas-{numero}-carga_horaria": carga,
+            }
+        )
+        numero += 1
+    dados.update(
+        {
+            "disciplinas-TOTAL_FORMS": numero,
+            "disciplinas-INITIAL_FORMS": len(existentes),
+            "disciplinas-MIN_NUM_FORMS": 0,
+            "disciplinas-MAX_NUM_FORMS": 1000,
+        }
+    )
+    return dados
+
+
+@override_settings(PASSWORD_HASHERS=HASH_RAPIDO)
+class CursosTests(BaseCoordenacaoMixin, TestCase):
+    """A coordenação cria cursos e, na mesma tela, quantas disciplinas quiser."""
+
+    def test_menu_tem_cursos_e_nao_tem_mais_disciplinas(self):
+        resposta = self.client.get(reverse("coordenacao:painel"))
+        self.assertContains(resposta, reverse("coordenacao:cursos"))
+        self.assertNotContains(resposta, "/coordenacao/disciplinas/")
+
+    def test_criar_curso_com_varias_disciplinas_de_uma_vez(self):
+        dados = dados_do_curso(
+            "Engenharia",
+            [
+                ("ENG1", "Desenho Técnico", 4, 40),
+                ("ENG2", "Materiais", 4, 40),
+                ("ENG3", "Resistência", 5, 50),
+            ],
+        )
+        resposta = self.client.post(reverse("coordenacao:curso_novo"), dados)
+        self.assertRedirects(resposta, reverse("coordenacao:cursos"))
+        curso = Curso.objects.get(nome="Engenharia")
+        self.assertEqual(
+            sorted(curso.disciplinas.values_list("codigo", flat=True)), ["ENG1", "ENG2", "ENG3"]
+        )
+        lista = self.client.get(reverse("coordenacao:cursos"))
+        self.assertContains(lista, "Desenho Técnico")
+
+    def test_linha_em_branco_e_ignorada(self):
+        dados = dados_do_curso("Direito", [("DIR1", "Introdução", 4, 40), ("", "", "", "")])
+        self.client.post(reverse("coordenacao:curso_novo"), dados)
+        self.assertEqual(Curso.objects.get(nome="Direito").disciplinas.count(), 1)
+
+    def test_codigo_repetido_nao_salva_nada(self):
+        # MAT1 já existe; nem o curso nem a outra disciplina podem ficar salvos pela metade.
+        dados = dados_do_curso("Biologia", [("BIO1", "Citologia", 4, 40), ("MAT1", "Outra", 4, 40)])
+        resposta = self.client.post(reverse("coordenacao:curso_novo"), dados)
+        self.assertEqual(resposta.status_code, 200)
+        self.assertFalse(Curso.objects.filter(nome="Biologia").exists())
+        self.assertFalse(Disciplina.objects.filter(codigo="BIO1").exists())
+
+    def test_editar_curso_adiciona_e_remove_disciplinas(self):
+        historia = Disciplina.objects.create(
+            curso=self.curso, codigo="HIS1", nome="História", creditos=2, carga_horaria=30
+        )
+        dados = dados_do_curso(
+            "Curso renomeado",
+            [("GEO1", "Geografia", 2, 30)],
+            existentes=[
+                (self.matematica, {}),
+                (self.fisica, {}),
+                (historia, {"DELETE": "on"}),
+            ],
+        )
+        resposta = self.client.post(reverse("coordenacao:curso_editar", args=[self.curso.pk]), dados)
+        self.assertRedirects(resposta, reverse("coordenacao:cursos"))
+        self.curso.refresh_from_db()
+        self.assertEqual(self.curso.nome, "Curso renomeado")
+        self.assertFalse(Disciplina.objects.filter(pk=historia.pk).exists())
+        self.assertTrue(self.curso.disciplinas.filter(codigo="GEO1").exists())
+
+    def test_disciplina_oferecida_nao_e_removida(self):
+        dados = dados_do_curso(
+            "Curso",
+            [],
+            existentes=[(self.matematica, {"DELETE": "on"}), (self.fisica, {})],
+        )
+        resposta = self.client.post(reverse("coordenacao:curso_editar", args=[self.curso.pk]), dados)
+        self.assertEqual(resposta.status_code, 200)
+        self.assertTrue(resposta.context["disciplinas"].non_form_errors())
+        self.assertTrue(Disciplina.objects.filter(pk=self.matematica.pk).exists())
+
+    def test_curso_vazio_e_excluido_e_curso_em_uso_nao(self):
+        vazio = Curso.objects.create(nome="Vazio", total_creditos=10)
+        url = reverse("coordenacao:curso_excluir", args=[vazio.pk])
+        self.assertRedirects(self.client.post(url), reverse("coordenacao:cursos"))
+        self.assertFalse(Curso.objects.filter(pk=vazio.pk).exists())
+
+        url = reverse("coordenacao:curso_excluir", args=[self.curso.pk])
+        self.client.post(url)
+        self.assertTrue(Curso.objects.filter(pk=self.curso.pk).exists())
+
+
+@override_settings(PASSWORD_HASHERS=HASH_RAPIDO)
+class PerfilDoAlunoTests(BaseCoordenacaoMixin, TestCase):
+    """Perfil do aluno: calendário de frequência, entregas, disciplinas e professores."""
+
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        cls.outro_professor = Usuario.objects.create_user(
+            "prof2", "senha", perfil="PROFESSOR", first_name="Rui"
+        )
+        cls.oferta_fisica.professor = cls.outro_professor
+        cls.oferta_fisica.save()
+        # Física: duas aulas, Bia presente nas duas. Matemática (setup): uma aula, Bia presente.
+        for dias in (2, 3):
+            aula = Aula.objects.create(
+                oferta=cls.oferta_fisica, data=timezone.localdate() - timedelta(days=dias)
+            )
+            Frequencia.objects.create(aula=aula, matricula=cls.matricula, presente=True)
+        # Entregas: uma entregue, uma não entregue (Matemática) e uma sem conferência (Física).
+        passado = timezone.now() - timedelta(days=5)
+        lista1 = Avaliacao.objects.create(
+            oferta=cls.oferta, nome="Lista 1", tipo=Avaliacao.Tipo.ENTREGA, data_hora=passado
+        )
+        lista2 = Avaliacao.objects.create(
+            oferta=cls.oferta, nome="Lista 2", tipo=Avaliacao.Tipo.ENTREGA, data_hora=passado
+        )
+        Avaliacao.objects.create(
+            oferta=cls.oferta_fisica, nome="Relatório", tipo=Avaliacao.Tipo.ENTREGA, data_hora=passado
+        )
+        Entrega.objects.create(avaliacao=lista1, matricula=cls.matricula, entregue=True)
+        Entrega.objects.create(avaliacao=lista2, matricula=cls.matricula, entregue=False)
+
+    def url(self, **parametros):
+        endereco = reverse("coordenacao:aluno", args=[self.aluno.pk])
+        return f"{endereco}?{urlencode(parametros)}" if parametros else endereco
+
+    def test_perfil_mostra_indicadores_e_professores(self):
+        resposta = self.client.get(self.url())
+        self.assertEqual(resposta.status_code, 200)
+        contexto = resposta.context
+        self.assertEqual(contexto["media"], Decimal("7.75"))
+        self.assertEqual(contexto["entregas"]["entregues"], 1)
+        self.assertEqual(contexto["entregas"]["nao_entregues"], 1)
+        self.assertEqual(contexto["entregas"]["aguardando"], 1)
+        # Rui (Física, 2 presenças) vem antes de Ana (Matemática, 1 presença).
+        nomes = [linha["professor"].matricula for linha in contexto["professores"]]
+        self.assertEqual(nomes, ["prof2", "prof"])
+        self.assertEqual(contexto["professores"][0]["presencas"], 2)
+        self.assertContains(resposta, "Professores com mais aulas")
+        self.assertContains(resposta, "Editar matrícula")
+
+    def test_calendario_marca_presenca_e_falta(self):
+        ontem = timezone.localdate() - timedelta(days=1)
+        resposta = self.client.get(self.url(mes=ontem.strftime("%Y-%m")))
+        dias = {dia["data"]: dia["status"] for semana in resposta.context["semanas"] for dia in semana}
+        self.assertEqual(dias[ontem], "presenca")
+
+        caio = reverse("coordenacao:aluno", args=[self.aluno2.pk])
+        resposta = self.client.get(f"{caio}?mes={ontem:%Y-%m}")
+        dias = {dia["data"]: dia["status"] for semana in resposta.context["semanas"] for dia in semana}
+        self.assertEqual(dias[ontem], "falta")
+
+    def test_filtro_por_disciplina(self):
+        resposta = self.client.get(self.url(disciplina=self.oferta_fisica.pk))
+        entregas = resposta.context["entregas"]
+        self.assertEqual([item["avaliacao"].nome for item in entregas["itens"]], ["Relatório"])
+        self.assertEqual(entregas["aguardando"], 1)
+        # Na semana de Matemática (ontem) não há nada marcado quando o filtro é Física.
+        ontem = timezone.localdate() - timedelta(days=1)
+        resposta = self.client.get(
+            self.url(disciplina=self.oferta_fisica.pk, mes=ontem.strftime("%Y-%m"))
+        )
+        dias = {dia["data"]: dia["status"] for semana in resposta.context["semanas"] for dia in semana}
+        self.assertIsNone(dias[ontem])
+
+    def test_disciplina_de_outra_turma_e_ignorada(self):
+        resposta = self.client.get(self.url(disciplina=999999))
+        self.assertIsNone(resposta.context["oferta"])
+        self.assertEqual(resposta.context["entregas"]["total"], 3)
+
+    def test_aluno_sem_matricula_mostra_o_botao_matricular(self):
+        novo = Usuario.objects.create_user("2026009", "senha", first_name="Davi")
+        resposta = self.client.get(reverse("coordenacao:aluno", args=[novo.pk]))
+        self.assertContains(resposta, "Aluno sem matrícula")
+        self.assertContains(resposta, "Matricular")
+
+    def test_professor_aberto_na_rota_de_aluno_da_404(self):
+        resposta = self.client.get(reverse("coordenacao:aluno", args=[self.professor.pk]))
+        self.assertEqual(resposta.status_code, 404)
+
+    def test_lista_de_alunos_leva_ao_perfil(self):
+        resposta = self.client.get(reverse("coordenacao:alunos"))
+        self.assertContains(resposta, reverse("coordenacao:aluno", args=[self.aluno.pk]))

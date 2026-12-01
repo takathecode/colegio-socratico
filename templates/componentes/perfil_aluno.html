@@ -1,0 +1,169 @@
+{# Corpo do perfil do aluno (apps/academico/perfil_do_aluno.py, montar_perfil). #}
+{# Usado pela coordenação (todas as disciplinas, com o card de professores) e pelo professor #}
+{# (só as disciplinas dele; "professores" vem vazio e o card não aparece). #}
+
+{# Filtros: curso/turma (só quando o aluno tem mais de uma matrícula) e disciplina. #}
+<form method="get" role="search" class="mt-4 flex flex-wrap items-end gap-3">
+  {% if matriculas|length > 1 %}
+    <div>
+      <label for="filtro-matricula" class="text-xs font-medium text-slate-500">Curso e turma</label>
+      <select id="filtro-matricula" name="matricula" data-enviar-ao-mudar class="campo mt-1 h-10 w-full sm:w-72">
+        {% for item in matriculas %}
+          <option value="{{ item.pk }}" {% if item.pk == matricula.pk %}selected{% endif %}>{{ item.turma.curso.nome }} · {{ item.turma.codigo }} ({{ item.turma.semestre }})</option>
+        {% endfor %}
+      </select>
+    </div>
+  {% endif %}
+  <div>
+    <label for="filtro-disciplina" class="text-xs font-medium text-slate-500">Filtrar calendário e entregas por disciplina</label>
+    <select id="filtro-disciplina" name="disciplina" data-enviar-ao-mudar class="campo mt-1 h-10 w-full sm:w-80">
+      <option value="">Todas as disciplinas</option>
+      {% for item in ofertas %}
+        <option value="{{ item.pk }}" {% if oferta and item.pk == oferta.pk %}selected{% endif %}>{{ item.disciplina.nome }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <noscript><button type="submit" class="botao-vidro-claro h-10 rounded-controle px-4 text-sm font-semibold text-primaria">Filtrar</button></noscript>
+  {% if filtrando %}
+    <a href="?{% if matriculas|length > 1 %}matricula={{ matricula.pk }}{% endif %}" class="inline-flex h-10 items-center px-2 text-sm font-semibold text-slate-500 hover:underline pointer-coarse:min-h-toque">Limpar filtro</a>
+  {% endif %}
+</form>
+
+<div class="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
+  {% include "componentes/card_kpi.html" with rotulo="Média geral" valor=media|floatformat:1|default:"—" detalhe="Média das disciplinas com nota" icone="chart-no-axes-column" %}
+  {% include "componentes/card_kpi.html" with rotulo="Frequência" valor=texto_frequencia detalhe="Presença em todas as aulas" icone="calendar-check" %}
+  {% include "componentes/card_kpi.html" with rotulo="Entregas feitas" valor=texto_entregas detalhe="Trabalhos e atividades" icone="clipboard-check" %}
+  {% include "componentes/card_kpi.html" with rotulo="Faltas" valor=horas_faltas detalhe="Em horas-aula" icone="calendar-x" %}
+</div>
+
+<div class="mt-4 grid gap-4 lg:grid-cols-2">
+  {# --- Frequência em calendário --- #}
+  <section class="cartao p-5">
+    <div class="flex items-center justify-between gap-2">
+      <div>
+        <h2 class="font-semibold">Frequência · {{ mes|date:"F \d\e Y"|capfirst }}</h2>
+        <p class="mt-1 text-xs text-slate-500">{% if oferta %}{{ oferta.disciplina.nome }}{% else %}Todas as disciplinas{% endif %} · dia com qualquer falta aparece como ausência</p>
+      </div>
+      <div class="flex items-center gap-1">
+        <a href="?mes={{ mes_anterior|date:'Y-m' }}{% if consulta_fixa %}&{{ consulta_fixa }}{% endif %}" aria-label="Mês anterior"
+           class="flex size-8 items-center justify-center rounded-controle text-slate-500 hover:bg-fundo pointer-coarse:min-h-toque pointer-coarse:min-w-toque"><i data-lucide="chevron-left" class="size-4"></i></a>
+        <a href="?mes={{ mes_seguinte|date:'Y-m' }}{% if consulta_fixa %}&{{ consulta_fixa }}{% endif %}" aria-label="Mês seguinte"
+           class="flex size-8 items-center justify-center rounded-controle text-slate-500 hover:bg-fundo pointer-coarse:min-h-toque pointer-coarse:min-w-toque"><i data-lucide="chevron-right" class="size-4"></i></a>
+      </div>
+    </div>
+    <div class="mt-4">{% include "componentes/calendario_frequencia.html" %}</div>
+  </section>
+
+  {# --- Entregas --- #}
+  <section class="cartao p-5">
+    <h2 class="font-semibold">Entregas</h2>
+    <p class="mt-1 text-xs text-slate-500">{% if oferta %}{{ oferta.disciplina.nome }}{% else %}Todas as disciplinas{% endif %} · marcadas pelo professor em Lançar notas</p>
+    <dl class="mt-4 grid grid-cols-3 gap-2 text-center">
+      <div class="rounded-controle bg-fundo px-2 py-3">
+        <dt class="text-xs text-slate-500">Entregues</dt>
+        <dd class="mt-1 text-xl font-semibold text-primaria">{{ entregas.entregues }}</dd>
+      </div>
+      <div class="rounded-controle bg-fundo px-2 py-3">
+        <dt class="text-xs text-slate-500">Não entregues</dt>
+        <dd class="mt-1 text-xl font-semibold text-red-800">{{ entregas.nao_entregues }}</dd>
+      </div>
+      <div class="rounded-controle bg-fundo px-2 py-3">
+        <dt class="text-xs text-slate-500">Aguardando</dt>
+        <dd class="mt-1 text-xl font-semibold">{{ entregas.aguardando }}</dd>
+      </div>
+    </dl>
+    {% if entregas.itens %}
+      <ul class="mt-4 max-h-80 divide-y divide-borda overflow-y-auto border-t border-borda">
+        {% for item in entregas.itens %}
+          <li class="flex items-center justify-between gap-3 py-2.5">
+            <div class="min-w-0">
+              <p class="truncate text-sm font-medium">{{ item.avaliacao.nome }}</p>
+              <p class="mt-0.5 truncate text-xs text-slate-500">{{ item.avaliacao.oferta.disciplina.nome }} · prazo {{ item.avaliacao.data_hora|date:"d/m/Y" }}</p>
+            </div>
+            <span class="shrink-0">{% include "componentes/selo.html" with situacao=item.situacao %}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      {% include "componentes/vazio.html" with titulo="Nenhuma entrega" texto="Trabalhos e atividades do tipo Entrega aparecem aqui." icone="clipboard-list" %}
+    {% endif %}
+  </section>
+</div>
+
+{# --- Disciplinas --- #}
+<section class="cartao mt-4 p-5">
+  <h2 class="font-semibold">Desempenho por disciplina</h2>
+  <p class="mt-1 text-sm text-slate-500">Turma {{ matricula.turma.codigo }} · {{ matricula.turma.semestre }} · mesmas regras do boletim</p>
+  {% if linhas %}
+    <div class="mt-3 hidden overflow-x-auto md:block">
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th scope="col">Disciplina</th>
+            <th scope="col">Professor</th>
+            <th scope="col">Média</th>
+            <th scope="col">Frequência</th>
+            <th scope="col">Faltas</th>
+            <th scope="col">Situação</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for linha in linhas %}
+            <tr>
+              <td class="py-3 font-medium">{{ linha.oferta.disciplina.nome }}</td>
+              <td>{{ linha.oferta.professor.nome_com_tratamento|default:linha.oferta.professor.matricula }}</td>
+              <td class="font-semibold">{{ linha.media|floatformat:1|default:"—" }}</td>
+              <td>{% if linha.frequencia is None %}—{% else %}{{ linha.frequencia|floatformat:0 }}%{% endif %}</td>
+              <td>{{ linha.horas_faltas }} h</td>
+              <td>{% include "componentes/selo.html" with situacao=linha.situacao %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <ul class="mt-3 divide-y divide-borda md:hidden">
+      {% for linha in linhas %}
+        <li class="flex items-center justify-between gap-3 py-3">
+          <div class="min-w-0">
+            <p class="truncate text-sm font-medium">{{ linha.oferta.disciplina.nome }}</p>
+            <p class="mt-0.5 text-xs text-slate-500">
+              Média {{ linha.media|floatformat:1|default:"—" }} ·
+              Freq. {% if linha.frequencia is None %}—{% else %}{{ linha.frequencia|floatformat:0 }}%{% endif %} ·
+              {{ linha.horas_faltas }} h de falta
+            </p>
+          </div>
+          {% include "componentes/selo.html" with situacao=linha.situacao %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    {% include "componentes/vazio.html" with titulo="Nenhuma disciplina" texto="A turma ainda não tem disciplinas oferecidas." icone="book-open" %}
+  {% endif %}
+</section>
+
+{# --- Professores (só coordenação) --- #}
+{% if professores %}
+  <section class="cartao mt-4 p-5">
+    <h2 class="font-semibold">Professores com mais aulas</h2>
+    <p class="mt-1 text-sm text-slate-500">Aulas com chamada em que o aluno esteve presente, de quem ele mais teve aula para quem menos teve.</p>
+    <ol class="mt-4 space-y-4">
+      {% for linha in professores %}
+        <li class="flex items-center gap-3">
+          <span class="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primaria-suave text-sm font-semibold text-primaria" aria-hidden="true">{% include "componentes/avatar.html" with pessoa=linha.professor %}</span>
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-baseline justify-between gap-x-3">
+              <p class="truncate text-sm font-medium">{{ linha.professor.nome_com_tratamento|default:linha.professor.matricula }}</p>
+              <p class="text-xs text-slate-500">
+                {{ linha.presencas }} de {{ linha.aulas }} aula{{ linha.aulas|pluralize }}{% if linha.frequencia is not None %} · {{ linha.frequencia }}%{% endif %} · {{ linha.horas }} h
+              </p>
+            </div>
+            <p class="truncate text-xs text-slate-500">{{ linha.disciplinas }}</p>
+            <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-fundo" aria-hidden="true">
+              <div class="h-full rounded-full bg-primaria" style="width: {{ linha.barra }}%"></div>
+            </div>
+          </div>
+        </li>
+      {% endfor %}
+    </ol>
+  </section>
+{% endif %}

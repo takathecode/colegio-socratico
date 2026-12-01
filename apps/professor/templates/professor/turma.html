@@ -72,7 +72,7 @@
             {% for linha in linhas %}
               <tr>
                 <td class="py-3">
-                  <p class="font-medium">{{ linha.matricula.aluno.get_full_name|default:linha.matricula.aluno.matricula }}</p>
+                  <a href="{% url 'professor:aluno' linha.matricula.aluno.pk %}?matricula={{ linha.matricula.pk }}&disciplina={{ oferta.pk }}" class="font-medium hover:text-primaria hover:underline">{{ linha.matricula.aluno.get_full_name|default:linha.matricula.aluno.matricula }}</a>
                   <p class="mt-0.5 text-xs text-slate-500">RA {{ linha.matricula.aluno.matricula }}</p>
                 </td>
                 {% for nota in linha.notas %}
@@ -94,7 +94,7 @@
         {% for linha in linhas %}
           <li class="flex items-center justify-between gap-3 py-3">
             <div class="min-w-0">
-              <p class="text-sm font-medium">{{ linha.matricula.aluno.get_full_name|default:linha.matricula.aluno.matricula }}</p>
+              <a href="{% url 'professor:aluno' linha.matricula.aluno.pk %}?matricula={{ linha.matricula.pk }}&disciplina={{ oferta.pk }}" class="block text-sm font-medium hover:text-primaria hover:underline">{{ linha.matricula.aluno.get_full_name|default:linha.matricula.aluno.matricula }}</a>
               <p class="mt-0.5 text-xs text-slate-500">
                 Média {{ linha.media|floatformat:1|default:"—" }} ·
                 Freq. {% if linha.frequencia is None %}—{% else %}{{ linha.frequencia|floatformat:0 }}%{% endif %}

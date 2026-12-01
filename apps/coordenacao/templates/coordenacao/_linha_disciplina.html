@@ -1,0 +1,37 @@
+{# Uma linha de disciplina na tela do curso. Parâmetros: linha (form do formset), em_uso (ids das #}
+{# disciplinas oferecidas em turmas) e nova (linha copiada pelo botão "Adicionar disciplina"). #}
+<div data-formset-linha class="grid gap-3 py-3 md:grid-cols-[130px_1fr_100px_140px_110px] md:items-start md:py-0">
+  {% for oculto in linha.hidden_fields %}{{ oculto }}{% endfor %}
+  {% for erro in linha.non_field_errors %}
+    <p class="text-sm text-perigo md:col-span-5">{{ erro }}</p>
+  {% endfor %}
+
+  {% for campo in linha.visible_fields %}
+    {% if campo.name != "DELETE" %}
+      <div>
+        <label for="{{ campo.id_for_label }}" class="text-xs font-medium text-slate-500 md:sr-only">{{ campo.label }}</label>
+        <div class="mt-1 md:mt-0">{{ campo }}</div>
+        {% for erro in campo.errors %}
+          <p class="mt-1 text-sm text-perigo">{{ erro }}</p>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endfor %}
+
+  <div class="flex min-h-10 items-center">
+    {% if linha.instance.pk and linha.instance.pk in em_uso %}
+      <span class="text-xs text-slate-500" title="Oferecida em turmas: não pode ser removida">Em uso nas turmas</span>
+    {% elif linha.instance.pk %}
+      {# Disciplina já salva: a remoção só acontece ao salvar o curso. #}
+      <label class="inline-flex items-center gap-2 text-sm font-semibold text-red-800 pointer-coarse:min-h-toque">
+        {{ linha.DELETE }} Remover
+      </label>
+    {% else %}
+      {# Linha nova: sai da tela na hora e não é enviada. #}
+      <button type="button" data-formset-remover
+              class="inline-flex items-center gap-1 text-sm font-semibold text-slate-500 hover:text-red-800 pointer-coarse:min-h-toque">
+        <i data-lucide="x" class="size-4"></i> Tirar linha
+      </button>
+    {% endif %}
+  </div>
+</div>

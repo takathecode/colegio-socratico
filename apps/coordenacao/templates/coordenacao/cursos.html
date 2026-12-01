@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block titulo %}Cursos{% endblock %}
+{% block breadcrumb %}Cursos{% endblock %}
+
+{% block conteudo %}
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div>
+      <h1 class="titulo-pagina">Cursos</h1>
+      <p class="subtitulo-pagina">Cada curso com as suas disciplinas. Crie o curso e cadastre quantas disciplinas quiser de uma vez.</p>
+    </div>
+    <a href="{% url 'coordenacao:curso_novo' %}"
+       class="botao-vidro inline-flex h-10 items-center gap-2 rounded-controle px-4 text-sm font-semibold text-white">
+      <i data-lucide="plus" class="size-4"></i> Novo curso
+    </a>
+  </div>
+
+  <section class="cartao mt-5 p-5">
+    <form method="get" role="search" class="relative sm:w-96">
+      <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400"></i>
+      <label class="sr-only" for="busca">Buscar curso ou disciplina</label>
+      <input id="busca" type="search" name="busca" value="{{ busca }}" placeholder="Buscar curso, disciplina ou código"
+             class="campo h-10 w-full pl-9 pr-3">
+    </form>
+
+    {% if cursos %}
+      <ul class="mt-4 divide-y divide-borda border-t border-borda">
+        {% for curso in cursos %}
+          <li class="py-4">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="min-w-0">
+                <p class="font-semibold">{{ curso.nome }}</p>
+                <p class="mt-0.5 text-xs text-slate-500">
+                  {{ curso.total_creditos }} créditos no total ·
+                  {{ curso.total_disciplinas }} disciplina{{ curso.total_disciplinas|pluralize }} ·
+                  {{ curso.total_turmas }} turma{{ curso.total_turmas|pluralize }}
+                </p>
+              </div>
+              <div class="flex shrink-0 items-center gap-3">
+                <a href="{% url 'coordenacao:curso_editar' curso.pk %}" class="inline-flex items-center gap-1 text-sm font-semibold text-primaria hover:underline pointer-coarse:min-h-toque">
+                  <i data-lucide="pencil" class="size-4"></i> Editar e adicionar disciplinas
+                </a>
+              </div>
+            </div>
+            {% if curso.lista_disciplinas %}
+              <ul class="mt-3 flex flex-wrap gap-2" aria-label="Disciplinas de {{ curso.nome }}">
+                {% for disciplina in curso.lista_disciplinas %}
+                  <li class="rounded-controle border border-borda bg-fundo px-2.5 py-1 text-xs">
+                    <span class="font-medium">{{ disciplina.nome }}</span>
+                    <span class="text-slate-500">· {{ disciplina.codigo }} · {{ disciplina.carga_horaria }} h</span>
+                  </li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              <p class="mt-2 text-xs text-slate-500">Nenhuma disciplina cadastrada ainda.</p>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% elif busca %}
+      {% include "componentes/vazio.html" with titulo="Nenhum curso encontrado" texto="Confira o nome do curso, da disciplina ou o código." icone="search" %}
+    {% else %}
+      {% include "componentes/vazio.html" with titulo="Nenhum curso cadastrado" texto="Use o botão Novo curso para criar o primeiro, já com as disciplinas." icone="book-open" %}
+    {% endif %}
+  </section>
+{% endblock %}

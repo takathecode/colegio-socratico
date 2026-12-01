@@ -7,6 +7,7 @@ A central da coordenação, com os alertas de todos, fica em apps/coordenacao/vi
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -29,23 +30,53 @@ def endereco_seguro(request, endereco, padrao="alertas:lista"):
     return redirect(padrao)
 
 
+def marcar_como_vistos(usuario, ids):
+    """Marca como lidos os alertas da pessoa que ela acabou de ver. Devolve quantos mudaram.
+
+    O filtro destinatario=usuario garante que ninguém marque alertas de outra pessoa.
+    """
+    return Alerta.objects.filter(
+        destinatario=usuario, pk__in=ids, lido_em__isnull=True
+    ).update(lido_em=timezone.now())
+
+
 @login_required
 @perfil_requerido(*PERFIS)
 def lista(request):
     alertas = Alerta.objects.filter(destinatario=request.user)
-    total_nao_lidos = alertas.filter(lido_em__isnull=True).count()
     filtro = "nao_lidos" if request.GET.get("filtro") == "nao_lidos" else "todos"
-    if filtro == "nao_lidos":
-        alertas = alertas.filter(lido_em__isnull=True)
+    lista_filtrada = alertas.filter(lido_em__isnull=True) if filtro == "nao_lidos" else alertas
+    pagina = Paginator(lista_filtrada, ITENS_POR_PAGINA).get_page(request.GET.get("pagina"))
+    # Lê a página do banco agora, antes de marcar: nesta visita os novos continuam destacados.
+    pagina.object_list = list(pagina.object_list)
+
+    # Quem abriu a lista viu os alertas desta página: eles deixam de contar no sino.
+    marcar_como_vistos(request.user, [a.pk for a in pagina.object_list if a.lido_em is None])
+    total_nao_lidos = alertas.filter(lido_em__isnull=True).count()
+
     return render(
         request,
         "alertas/lista.html",
         {
-            "pagina": Paginator(alertas, ITENS_POR_PAGINA).get_page(request.GET.get("pagina")),
+            "pagina": pagina,
             "filtro": filtro,
             "total_nao_lidos": total_nao_lidos,
         },
     )
+
+
+@login_required
+@perfil_requerido(*PERFIS)
+@require_POST
+def marcar_vistos(request):
+    """Chamada pelo portal.js quando a pessoa abre o sino: os alertas mostrados viram lidos.
+
+    Devolve o novo total de não lidos, para o contador do sino diminuir sem recarregar a página.
+    """
+    ids = [valor for valor in request.POST.getlist("ids") if valor.isdecimal()]
+    marcar_como_vistos(request.user, ids)
+    nao_lidos = Alerta.objects.filter(destinatario=request.user, lido_em__isnull=True).count()
+    return JsonResponse({"nao_lidos": nao_lidos})
 
 
 @login_required

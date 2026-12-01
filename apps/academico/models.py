@@ -257,6 +257,45 @@ class Nota(models.Model):
                 raise ValidationError("O aluno não pertence à turma desta avaliação.")
 
 
+class Entrega(models.Model):
+    """Se o aluno entregou ou não uma avaliação do tipo Entrega (trabalho, atividade).
+
+    O professor marca na tela "Lançar notas". Sem registro = ainda não conferida pelo professor.
+    Fica separada da nota porque a entrega pode ser conferida antes da correção, e um trabalho
+    entregue pode ainda não ter nota.
+    """
+
+    avaliacao = models.ForeignKey(
+        Avaliacao, on_delete=models.PROTECT, related_name="entregas", verbose_name="avaliação"
+    )
+    matricula = models.ForeignKey(
+        Matricula, on_delete=models.PROTECT, related_name="entregas", verbose_name="matrícula"
+    )
+    entregue = models.BooleanField("entregue")
+    registrada_em = models.DateTimeField("registrada em", auto_now=True)
+
+    class Meta:
+        verbose_name = "entrega"
+        verbose_name_plural = "entregas"
+        ordering = ["avaliacao__data_hora"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["avaliacao", "matricula"], name="entrega_unica_por_avaliacao"
+            ),
+        ]
+
+    def __str__(self):
+        situacao = "entregue" if self.entregue else "não entregue"
+        return f"{self.matricula} - {self.avaliacao.nome}: {situacao}"
+
+    def clean(self):
+        if self.avaliacao_id and self.avaliacao.tipo != Avaliacao.Tipo.ENTREGA:
+            raise ValidationError({"avaliacao": "Só avaliações do tipo Entrega têm entrega."})
+        if self.avaliacao_id and self.matricula_id:
+            if self.avaliacao.oferta.turma_id != self.matricula.turma_id:
+                raise ValidationError("O aluno não pertence à turma desta avaliação.")
+
+
 class Aula(models.Model):
     """Uma aula dada, que corresponde a uma chamada."""
 

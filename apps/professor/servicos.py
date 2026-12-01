@@ -10,7 +10,16 @@ from django.shortcuts import get_object_or_404
 from django.utils import timezone
 
 from apps.academico.calculos import indicadores_da_turma, resumo_da_oferta
-from apps.academico.models import Aula, Avaliacao, Frequencia, Justificativa, Matricula, Nota, Oferta
+from apps.academico.models import (
+    Aula,
+    Avaliacao,
+    Entrega,
+    Frequencia,
+    Justificativa,
+    Matricula,
+    Nota,
+    Oferta,
+)
 from apps.alertas.regras import avisos_de_presenca
 from apps.reconhecimento.models import LeituraFacial
 from apps.reconhecimento.servicos import leituras_pendentes
@@ -118,6 +127,35 @@ def salvar_notas(avaliacao, valores):
     Nota.objects.bulk_create(criar)
     Nota.objects.bulk_update(atualizar, ["valor", "atualizada_em"])
     Nota.objects.filter(pk__in=apagar).delete()
+    return len(criar) + len(atualizar) + len(apagar)
+
+
+@transaction.atomic
+def salvar_entregas(avaliacao, situacoes):
+    """Grava quem entregou uma avaliação do tipo Entrega. Devolve quantos registros mudaram.
+
+    situacoes: {matricula_id: True (entregue), False (não entregue) ou None (não conferida)}.
+    None apaga o registro, se existir. Mesmo esquema do salvar_notas: poucas consultas.
+    """
+    existentes = {e.matricula_id: e for e in Entrega.objects.filter(avaliacao=avaliacao)}
+    criar, atualizar, apagar = [], [], []
+    agora = timezone.now()
+
+    for matricula_id, entregue in situacoes.items():
+        registro = existentes.get(matricula_id)
+        if entregue is None:
+            if registro:
+                apagar.append(registro.pk)
+        elif registro is None:
+            criar.append(Entrega(avaliacao=avaliacao, matricula_id=matricula_id, entregue=entregue))
+        elif registro.entregue != entregue:
+            registro.entregue = entregue
+            registro.registrada_em = agora  # bulk_update não preenche o auto_now sozinho
+            atualizar.append(registro)
+
+    Entrega.objects.bulk_create(criar)
+    Entrega.objects.bulk_update(atualizar, ["entregue", "registrada_em"])
+    Entrega.objects.filter(pk__in=apagar).delete()
     return len(criar) + len(atualizar) + len(apagar)
 
 

@@ -9,17 +9,35 @@ from apps.academico.utilidades import CLASSES_CAMPO
 CLASSES_NOTA = "campo h-10 w-24 text-center aria-[invalid=true]:bg-red-50"
 
 
+# Situação da entrega no formulário: "" = ainda não conferida (sem registro no banco).
+ENTREGUE, NAO_ENTREGUE = "sim", "nao"
+OPCOES_DE_ENTREGA = [("", "Não conferida"), (ENTREGUE, "Entregue"), (NAO_ENTREGUE, "Não entregue")]
+CLASSES_ENTREGA = "campo h-10 w-40 text-sm"
+
+
 class NotasForm(forms.Form):
     """Um campo de nota para cada aluno ativo da turma.
 
     Os campos são criados no __init__, porque a quantidade depende da turma.
     O nome de cada campo é "nota_<id da matrícula>". Campo vazio significa "sem nota".
+    Em avaliação do tipo Entrega, cada aluno ganha também "entrega_<id da matrícula>".
     """
 
-    def __init__(self, *args, matriculas, notas_atuais, **kwargs):
+    def __init__(self, *args, matriculas, notas_atuais, entregas_atuais=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.matriculas = matriculas
+        # None = avaliação do tipo Prova, sem controle de entrega.
+        self.com_entrega = entregas_atuais is not None
         for matricula in matriculas:
+            if self.com_entrega:
+                atual = entregas_atuais.get(matricula.pk)
+                self.fields[f"entrega_{matricula.pk}"] = forms.ChoiceField(
+                    label="Entrega",
+                    required=False,
+                    choices=OPCOES_DE_ENTREGA,
+                    initial="" if atual is None else (ENTREGUE if atual else NAO_ENTREGUE),
+                    widget=forms.Select(attrs={"class": CLASSES_ENTREGA}),
+                )
             self.fields[f"nota_{matricula.pk}"] = forms.DecimalField(
                 label=matricula.aluno.get_full_name() or matricula.aluno.matricula,
                 required=False,
@@ -39,9 +57,26 @@ class NotasForm(forms.Form):
     def campo_de(self, matricula):
         return self[f"nota_{matricula.pk}"]
 
+    def campo_de_entrega(self, matricula):
+        return self[f"entrega_{matricula.pk}"] if self.com_entrega else None
+
     def valores(self):
         """{matricula_id: nota ou None}, depois de validado."""
         return {m.pk: self.cleaned_data[f"nota_{m.pk}"] for m in self.matriculas}
+
+    def entregas(self):
+        """{matricula_id: True, False ou None (não conferida)}, depois de validado.
+
+        Quem recebeu nota e ficou como "Não conferida" conta como entregue: só se corrige
+        o que foi entregue. O professor ainda pode marcar "Não entregue" e dar nota 0.
+        """
+        resultado = {}
+        for matricula in self.matriculas:
+            escolha = self.cleaned_data[f"entrega_{matricula.pk}"]
+            if escolha == "" and self.cleaned_data[f"nota_{matricula.pk}"] is not None:
+                escolha = ENTREGUE
+            resultado[matricula.pk] = None if escolha == "" else escolha == ENTREGUE
+        return resultado
 
 
 class NovaAvaliacaoForm(forms.ModelForm):

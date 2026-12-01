@@ -25,6 +25,7 @@ from apps.academico.models import (
     Avaliacao,
     Curso,
     Disciplina,
+    Entrega,
     Evento,
     Frequencia,
     Justificativa,
@@ -168,6 +169,7 @@ class Command(BaseCommand):
         Frequencia.objects.filter(matricula__turma__in=turmas).delete()
         Aula.objects.filter(oferta__turma__in=turmas).delete()
         Nota.objects.filter(matricula__turma__in=turmas).delete()
+        Entrega.objects.filter(matricula__turma__in=turmas).delete()
         Avaliacao.objects.filter(oferta__turma__in=turmas).delete()
         Evento.objects.filter(oferta__turma__in=turmas).delete()
         Evento.objects.filter(oferta__isnull=True, titulo__in=titulos).delete()
@@ -214,6 +216,7 @@ class Command(BaseCommand):
             aulas = self.criar_aulas(ofertas)
             self.criar_eventos_das_disciplinas(ofertas)
             self.criar_notas(matriculas, avaliacoes)
+            self.criar_entregas(matriculas, ofertas)
             faltas = self.criar_frequencias(matriculas, aulas)
             self.criar_justificativas(faltas, ofertas)
             self.criar_mensalidades(matriculas)
@@ -363,6 +366,30 @@ class Command(BaseCommand):
                 notas.append(Nota(avaliacao=a1, matricula=matricula, valor=valor_a1))
                 notas.append(Nota(avaliacao=a2, matricula=matricula, valor=valor_a2))
         Nota.objects.bulk_create(notas)
+
+    def criar_entregas(self, matriculas, ofertas):
+        """Uma lista de exercícios já vencida em cada disciplina, com quem entregou ou não.
+
+        Ainda sem nota (o professor só conferiu as entregas), para não mudar as médias da
+        demonstração. Usa um sorteio próprio: assim as faltas e notas sorteadas depois continuam
+        iguais às de antes desta função existir.
+        """
+        sorteio = random.Random(f"entregas-{matriculas[0].turma.codigo}")
+        # Chance de entregar em cada perfil de aluno.
+        chance = {"regular": 0.95, "atencao": 0.75, "risco": 0.4}
+        entregas = []
+        for oferta in ofertas.values():
+            lista = Avaliacao.objects.create(
+                oferta=oferta,
+                nome="Lista de exercícios",
+                tipo=Avaliacao.Tipo.ENTREGA,
+                data_hora=self.no_dia(-21, 23, 59),
+            )
+            for matricula in matriculas:
+                perfil = self.perfil_do_aluno(matricula.aluno.matricula)
+                entregue = matricula.aluno.matricula == "aluno01" or sorteio.random() < chance[perfil]
+                entregas.append(Entrega(avaliacao=lista, matricula=matricula, entregue=entregue))
+        Entrega.objects.bulk_create(entregas)
 
     def horas_de_falta(self, matricula, codigo, carga):
         """Define quantas horas o aluno falta na disciplina, conforme o perfil dele."""
@@ -660,6 +687,7 @@ class Command(BaseCommand):
             ("Matrículas", Matricula.objects.filter(turma__codigo__in=TURMAS)),
             ("Aulas", Aula.objects.filter(oferta__turma__codigo__in=TURMAS)),
             ("Notas", Nota.objects.filter(matricula__turma__codigo__in=TURMAS)),
+            ("Entregas", Entrega.objects.filter(matricula__turma__codigo__in=TURMAS)),
             ("Presenças e faltas", Frequencia.objects.filter(matricula__turma__codigo__in=TURMAS)),
             ("Mensalidades", Mensalidade.objects.filter(matricula__turma__codigo__in=TURMAS)),
             ("Conversas", Conversa.objects.filter(aluno__matricula__in=self.matriculas_demo)),

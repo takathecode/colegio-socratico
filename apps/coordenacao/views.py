@@ -13,14 +13,16 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.db.models import Count, Max, ProtectedError, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from apps.academico import perfil_do_aluno
 from apps.academico.calculos import GRAVIDADE, indicadores_da_turma, resumo_das_matriculas
-from apps.academico.models import Disciplina, Justificativa, Matricula, Oferta, Turma
+from apps.academico.models import Curso, Disciplina, Justificativa, Matricula, Oferta, Turma
 from apps.academico.utilidades import saudacao
 from apps.alertas import tasks as alertas_tasks
 from apps.alertas.fila import enfileirar
@@ -35,7 +37,13 @@ from apps.relatorios.filtros import RiscoFiltro
 from apps.videochamadas.models import Chamada, nome_na_chamada
 
 from . import servicos
-from .forms import DisciplinaForm, MatriculaDoAlunoForm, OfertaForm, TurmaForm
+from .forms import (
+    CursoForm,
+    DisciplinasDoCursoFormSet,
+    MatriculaDoAlunoForm,
+    OfertaForm,
+    TurmaForm,
+)
 
 ITENS_POR_PAGINA = 25
 
@@ -72,11 +80,12 @@ def tela_de_formulario(request, form, *, titulo, subtitulo, voltar, botao, ao_sa
     )
 
 
-def tela_de_exclusao(request, objeto, *, descricao, voltar, depois):
+def tela_de_exclusao(request, objeto, *, descricao, voltar, depois, excluido="excluída"):
     """Pede confirmação (GET) e exclui (POST).
 
     Os modelos usam PROTECT: se algo depende do objeto (ex.: uma turma com alunos),
     o Django recusa a exclusão com ProtectedError, e a tela explica o motivo.
+    excluido concorda com a descrição: "a turma ... excluída", "o curso ... excluído".
     """
     if request.method == "POST":
         try:
@@ -86,11 +95,11 @@ def tela_de_exclusao(request, objeto, *, descricao, voltar, depois):
             ligados = sorted({str(item._meta.verbose_name_plural) for item in erro.protected_objects})
             messages.error(
                 request,
-                f"Não foi possível excluir {descricao}, pois ela já tem registros ligados "
+                f"Não foi possível excluir {descricao}, pois já existem registros ligados "
                 f"({', '.join(ligados)}). Remova esses registros antes.",
             )
             return redirect(voltar)
-        messages.success(request, f"{descricao[0].upper()}{descricao[1:]} excluída.")
+        messages.success(request, f"{descricao[0].upper()}{descricao[1:]} {excluido}.")
         return redirect(depois)
     return render(
         request,
@@ -368,6 +377,23 @@ def alunos(request):
 
 @login_required
 @perfil_requerido("COORDENADOR")
+def aluno(request, pk):
+    """Perfil do aluno: frequência em calendário, entregas, disciplinas e professores.
+
+    Os dados da conta (nome, e-mail, senha) são da Secretaria; daqui a coordenação só
+    edita a matrícula (turma e situação).
+    """
+    aluno = get_object_or_404(Usuario, pk=pk, perfil=Usuario.Perfil.ALUNO)
+    matriculas = perfil_do_aluno.matriculas_do_aluno(aluno)
+    if not matriculas:
+        return render(request, "coordenacao/aluno.html", {"aluno": aluno, "matriculas": []})
+    return render(
+        request, "coordenacao/aluno.html", perfil_do_aluno.montar_perfil(request, aluno, matriculas)
+    )
+
+
+@login_required
+@perfil_requerido("COORDENADOR")
 def aluno_editar(request, pk):
     """Matrícula do aluno: turma e situação. A conta (nome, e-mail, senha) é da Secretaria."""
     aluno = get_object_or_404(Usuario, pk=pk, perfil=Usuario.Perfil.ALUNO)
@@ -386,7 +412,7 @@ def aluno_editar(request, pk):
         form,
         titulo="Matrícula do aluno" if form.matricula_atual else "Matricular aluno",
         subtitulo=f"{nome} · RA {aluno.matricula}",
-        voltar=reverse("coordenacao:alunos"),
+        voltar=reverse("coordenacao:aluno", args=[aluno.pk]),
         botao="Salvar matrícula",
         ao_salvar=ao_salvar,
     )
@@ -556,69 +582,104 @@ def oferta_excluir(request, pk):
     )
 
 
-# --- Disciplinas ---
+# --- Cursos (cada curso com as suas disciplinas) ---
 
 
 @login_required
 @perfil_requerido("COORDENADOR")
-def disciplinas(request):
-    lista = Disciplina.objects.select_related("curso").annotate(total_turmas=Count("ofertas"))
+def cursos(request):
+    lista = Curso.objects.annotate(
+        total_disciplinas=Count("disciplinas", distinct=True),
+        total_turmas=Count("turmas", distinct=True),
+    )
     busca = request.GET.get("busca", "").strip()
     if busca:
-        lista = lista.filter(Q(nome__icontains=busca) | Q(codigo__icontains=busca))
+        # Acha o curso pelo nome dele ou pelo nome/código de uma das suas disciplinas.
+        lista = lista.filter(
+            Q(nome__icontains=busca)
+            | Q(disciplinas__nome__icontains=busca)
+            | Q(disciplinas__codigo__icontains=busca)
+        ).distinct()
+    lista = list(lista.order_by("nome"))
+    # As disciplinas de todos os cursos da página em uma consulta só.
+    por_curso = {}
+    for disciplina in Disciplina.objects.filter(curso__in=lista).order_by("nome"):
+        por_curso.setdefault(disciplina.curso_id, []).append(disciplina)
+    for curso in lista:
+        curso.lista_disciplinas = por_curso.get(curso.pk, [])
+    return render(request, "coordenacao/cursos.html", {"cursos": lista, "busca": busca})
+
+
+def tela_do_curso(request, curso, *, titulo, botao):
+    """Curso e disciplinas na mesma tela: cria ou edita o curso e quantas disciplinas quiser.
+
+    O curso e as disciplinas são salvos juntos (transaction.atomic): ou tudo, ou nada.
+    """
+    form = CursoForm(request.POST or None, instance=curso)
+    disciplinas = DisciplinasDoCursoFormSet(
+        request.POST or None, instance=curso, prefix="disciplinas"
+    )
+    if request.method == "POST":
+        # Os dois são validados sempre, para a tela mostrar todos os erros de uma vez.
+        curso_ok = form.is_valid()
+        disciplinas_ok = disciplinas.is_valid()
+        if curso_ok and disciplinas_ok:
+            with transaction.atomic():
+                curso = form.save()
+                disciplinas.instance = curso
+                disciplinas.save()
+            mensagem = f"Curso {curso.nome} salvo."
+            novas = len(disciplinas.new_objects)
+            if novas == 1:
+                mensagem += " 1 disciplina nova cadastrada."
+            elif novas > 1:
+                mensagem += f" {novas} disciplinas novas cadastradas."
+            messages.success(request, mensagem)
+            return redirect("coordenacao:cursos")
+        messages.error(request, "Não foi possível salvar. Confira os campos destacados.")
+
+    # Disciplinas oferecidas em turmas não podem ser removidas: o template esconde a opção.
+    em_uso = set()
+    if curso.pk:
+        em_uso = set(
+            Oferta.objects.filter(disciplina__curso=curso).values_list("disciplina_id", flat=True)
+        )
     return render(
         request,
-        "coordenacao/disciplinas.html",
-        {"disciplinas": lista.order_by("curso__nome", "nome"), "busca": busca},
+        "coordenacao/curso.html",
+        {
+            "form": form,
+            "disciplinas": disciplinas,
+            "em_uso": em_uso,
+            "curso": curso,
+            "titulo": titulo,
+            "botao": botao,
+        },
     )
 
 
 @login_required
 @perfil_requerido("COORDENADOR")
-def disciplina_nova(request):
-    def ao_salvar(disciplina):
-        messages.success(request, f"Disciplina {disciplina.nome} criada.")
-        return redirect("coordenacao:disciplinas")
-
-    return tela_de_formulario(
-        request,
-        DisciplinaForm(request.POST or None),
-        titulo="Nova disciplina",
-        subtitulo="A disciplina pode ser oferecida nas turmas do mesmo curso.",
-        voltar=reverse("coordenacao:disciplinas"),
-        botao="Criar disciplina",
-        ao_salvar=ao_salvar,
-    )
+def curso_novo(request):
+    return tela_do_curso(request, Curso(), titulo="Novo curso", botao="Criar curso")
 
 
 @login_required
 @perfil_requerido("COORDENADOR")
-def disciplina_editar(request, pk):
-    disciplina = get_object_or_404(Disciplina, pk=pk)
-
-    def ao_salvar(disciplina):
-        messages.success(request, f"Disciplina {disciplina.nome} atualizada.")
-        return redirect("coordenacao:disciplinas")
-
-    return tela_de_formulario(
-        request,
-        DisciplinaForm(request.POST or None, instance=disciplina),
-        titulo="Editar disciplina",
-        subtitulo=str(disciplina),
-        voltar=reverse("coordenacao:disciplinas"),
-        botao="Salvar alterações",
-        ao_salvar=ao_salvar,
-    )
+def curso_editar(request, pk):
+    curso = get_object_or_404(Curso, pk=pk)
+    return tela_do_curso(request, curso, titulo="Editar curso", botao="Salvar alterações")
 
 
 @login_required
 @perfil_requerido("COORDENADOR")
-def disciplina_excluir(request, pk):
-    disciplina = get_object_or_404(Disciplina, pk=pk)
+def curso_excluir(request, pk):
+    curso = get_object_or_404(Curso, pk=pk)
     return tela_de_exclusao(
         request,
-        disciplina,
-        descricao=f"a disciplina {disciplina.nome}",
-        voltar=reverse("coordenacao:disciplinas"),
-        depois="coordenacao:disciplinas",
+        curso,
+        descricao=f"o curso {curso.nome}",
+        voltar=reverse("coordenacao:curso_editar", args=[pk]),
+        depois="coordenacao:cursos",
+        excluido="excluído",
     )

@@ -54,12 +54,21 @@
                   <span class="block text-sm font-medium">{{ linha.matricula.aluno.get_full_name|default:linha.matricula.aluno.matricula }}</span>
                   <span class="block text-xs text-slate-500">RA {{ linha.matricula.aluno.matricula }}</span>
                 </label>
-                <div class="text-right">
-                  {# Com erro, o Django marca o campo com aria-invalid e a borda fica vermelha. #}
-                  {{ linha.campo }}
-                  {% for erro in linha.campo.errors %}
-                    <p class="mt-1 text-xs text-perigo">{{ erro }}</p>
-                  {% endfor %}
+                <div class="flex flex-wrap items-start justify-end gap-2">
+                  {# Só em avaliação do tipo Entrega: se o aluno entregou o trabalho. #}
+                  {% if linha.entrega %}
+                    <div>
+                      <label for="{{ linha.entrega.id_for_label }}" class="sr-only">Entrega de {{ linha.matricula.aluno.get_full_name|default:linha.matricula.aluno.matricula }}</label>
+                      {{ linha.entrega }}
+                    </div>
+                  {% endif %}
+                  <div class="text-right">
+                    {# Com erro, o Django marca o campo com aria-invalid e a borda fica vermelha. #}
+                    {{ linha.campo }}
+                    {% for erro in linha.campo.errors %}
+                      <p class="mt-1 text-xs text-perigo">{{ erro }}</p>
+                    {% endfor %}
+                  </div>
                 </div>
               </li>
             {% endfor %}
@@ -68,6 +77,7 @@
             <p class="flex items-start gap-2 text-xs text-slate-500">
               <i data-lucide="info" class="size-4 shrink-0"></i>
               Notas de 0 a 10, com vírgula (ex.: 7,5). Apagar uma nota deixa o aluno sem nota nesta avaliação.
+              {% if form.com_entrega %}Marque quem entregou o trabalho; quem recebe nota sem marcação conta como entregue.{% endif %}
             </p>
             {% include "componentes/botao_enviar.html" with texto="Salvar notas" texto_carregando="Salvando..." icone="save" compacto=True %}
           </div>

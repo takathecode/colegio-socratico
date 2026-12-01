@@ -674,8 +674,49 @@ if (janelaDeChamada) {
 
 // --- Sino de notificações ---
 // O <details> já abre e fecha sozinho; aqui ele também fecha ao clicar fora ou apertar Esc.
+// Ao abrir, os alertas mostrados contam como vistos: o servidor os marca como lidos e devolve o
+// novo total, e o contador vermelho diminui na hora. Na lista aberta eles continuam destacados
+// como novos, para a pessoa ainda saber o que chegou; na próxima página já aparecem como lidos.
 const sino = document.querySelector("details[data-sino]");
 if (sino) {
+  function atualizarContadorDoSino(naoLidos) {
+    const contador = sino.querySelector("[data-sino-contador]");
+    const resumo = sino.querySelector("[data-sino-resumo]");
+    if (naoLidos > 0) {
+      if (contador) contador.textContent = naoLidos > 9 ? "9+" : String(naoLidos);
+      resumo.setAttribute("aria-label", `Notificações: ${naoLidos} não lida${naoLidos > 1 ? "s" : ""}`);
+    } else {
+      if (contador) contador.remove();
+      resumo.setAttribute("aria-label", "Notificações");
+      sino.querySelector("[data-sino-marcar-todas]")?.remove();
+    }
+  }
+
+  async function marcarAlertasVistos() {
+    const itens = sino.querySelectorAll("[data-alerta-nao-lido]");
+    if (!itens.length) return;
+    const dados = new FormData();
+    itens.forEach((item) => {
+      dados.append("ids", item.dataset.alertaNaoLido);
+      delete item.dataset.alertaNaoLido; // não manda de novo ao reabrir o sino
+    });
+    try {
+      const resposta = await fetch(sino.dataset.urlVistos, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "X-CSRFToken": sino.querySelector("[name=csrfmiddlewaretoken]").value },
+        body: dados,
+      });
+      if (resposta.ok) atualizarContadorDoSino((await resposta.json()).nao_lidos);
+    } catch {
+      // sem internet: o contador continua como estava e corrige na próxima página
+    }
+  }
+
+  sino.addEventListener("toggle", () => {
+    if (sino.open) marcarAlertasVistos();
+  });
+
   document.addEventListener("click", (evento) => {
     if (sino.open && !sino.contains(evento.target)) sino.open = false;
   });
@@ -686,3 +727,30 @@ if (sino) {
     }
   });
 }
+
+// --- Listas com "Adicionar mais uma" (formsets do Django) ---
+// Usado na tela do curso para cadastrar várias disciplinas de uma vez. O Django conta as linhas
+// pelo campo <prefixo>-TOTAL_FORMS: cada linha nova copia o <template> trocando "__prefix__"
+// pelo próximo número e aumenta esse total. Linha nova tirada da tela simplesmente não é enviada
+// (o Django ignora números que faltam entre as linhas novas).
+document.querySelectorAll("[data-formset]").forEach((caixa) => {
+  const prefixo = caixa.dataset.formset;
+  const total = caixa.querySelector(`[name="${prefixo}-TOTAL_FORMS"]`);
+  const linhas = caixa.querySelector("[data-formset-linhas]");
+  const modelo = caixa.querySelector("template[data-formset-modelo]");
+
+  caixa.querySelector("[data-formset-adicionar]")?.addEventListener("click", () => {
+    const numero = Number(total.value);
+    const html = modelo.innerHTML.replaceAll("__prefix__", String(numero));
+    linhas.insertAdjacentHTML("beforeend", html);
+    total.value = String(numero + 1);
+    if (window.lucide) window.lucide.createIcons();
+    // Leva o foco para o primeiro campo da linha nova, para já digitar.
+    linhas.lastElementChild?.querySelector("input:not([type=hidden])")?.focus();
+  });
+
+  linhas.addEventListener("click", (evento) => {
+    const botao = evento.target.closest("[data-formset-remover]");
+    if (botao) botao.closest("[data-formset-linha]").remove();
+  });
+});

@@ -119,27 +119,31 @@ def ler_mes(texto, padrao):
     return data_valida(f"{texto}-01") or padrao
 
 
-def mes_do_ultimo_registro(matricula):
-    """Mês padrão do calendário: o da aula mais recente, para não abrir um mês ainda vazio."""
-    ultima = (
-        Frequencia.objects.filter(matricula=matricula)
-        .order_by("-aula__data")
-        .values_list("aula__data", flat=True)
-        .first()
-    )
+def mes_do_ultimo_registro(matricula, ofertas_ids=None):
+    """Mês padrão do calendário: o da aula mais recente, para não abrir um mês ainda vazio.
+
+    ofertas_ids limita às aulas dessas disciplinas (o professor só vê as dele).
+    """
+    registros = Frequencia.objects.filter(matricula=matricula)
+    if ofertas_ids is not None:
+        registros = registros.filter(aula__oferta_id__in=ofertas_ids)
+    ultima = registros.order_by("-aula__data").values_list("aula__data", flat=True).first()
     return (ultima or timezone.localdate()).replace(day=1)
 
 
-def semanas_de_frequencia(matricula, mes, oferta_id=None):
+def semanas_de_frequencia(matricula, mes, oferta_id=None, ofertas_ids=None):
     """Monta as semanas do mês, marcando em cada dia se houve presença ou falta.
 
     Se o aluno faltou a qualquer aula do dia, o dia inteiro aparece como ausência.
+    oferta_id mostra uma disciplina só; ofertas_ids limita a várias (as do professor).
     """
     registros = Frequencia.objects.filter(
         matricula=matricula, aula__data__year=mes.year, aula__data__month=mes.month
     )
     if oferta_id:
         registros = registros.filter(aula__oferta_id=oferta_id)
+    if ofertas_ids is not None:
+        registros = registros.filter(aula__oferta_id__in=ofertas_ids)
 
     status = {}
     for dia, presente in registros.order_by().values_list("aula__data", "presente"):

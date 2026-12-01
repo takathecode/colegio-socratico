@@ -16,8 +16,9 @@ from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
+from apps.academico import perfil_do_aluno
 from apps.academico.calculos import EM_RISCO, FREQUENCIA_MINIMA, MEDIA_MINIMA
-from apps.academico.models import Frequencia, Justificativa
+from apps.academico.models import Avaliacao, Frequencia, Justificativa
 from apps.academico.utilidades import baixar_anexo, data_valida, saudacao, texto_dias_ate
 from apps.alertas import tasks
 from apps.alertas.fila import enfileirar
@@ -25,6 +26,7 @@ from apps.analytics.dados import contar_por_faixa
 from apps.analytics.graficos import distribuicao_de_notas
 from apps.contas.decorators import perfil_requerido
 from apps.contas.foto import tipo_da_imagem
+from apps.contas.models import Usuario
 from apps.reconhecimento import motor
 from apps.reconhecimento import servicos as reconhecimento
 from apps.reconhecimento.models import FotoFacial, LeituraFacial
@@ -138,6 +140,24 @@ def turma(request, pk):
 
 @login_required
 @perfil_requerido("PROFESSOR")
+def aluno(request, pk):
+    """Perfil do aluno só com as disciplinas deste professor: frequência e entregas nas aulas dele.
+
+    Aluno que não estuda em nenhuma turma do professor responde 404, como se não existisse.
+    """
+    aluno = get_object_or_404(Usuario, pk=pk, perfil=Usuario.Perfil.ALUNO)
+    matriculas = perfil_do_aluno.matriculas_do_aluno(aluno, professor=request.user)
+    if not matriculas:
+        raise Http404("Este aluno não estuda em nenhuma turma sua.")
+    return render(
+        request,
+        "professor/aluno.html",
+        perfil_do_aluno.montar_perfil(request, aluno, matriculas, professor=request.user),
+    )
+
+
+@login_required
+@perfil_requerido("PROFESSOR")
 def notas(request):
     """Lançar notas. A mesma tela cria avaliações (campo "acao" do formulário enviado)."""
     oferta, ofertas = servicos.escolher_oferta(request.user, request.GET.get("oferta"))
@@ -160,6 +180,10 @@ def notas(request):
     notas_atuais = (
         dict(avaliacao.notas.values_list("matricula_id", "valor")) if avaliacao else {}
     )
+    # Só a avaliação do tipo Entrega tem a coluna "Entrega" (None = sem a coluna).
+    entregas_atuais = None
+    if avaliacao and avaliacao.tipo == Avaliacao.Tipo.ENTREGA:
+        entregas_atuais = dict(avaliacao.entregas.values_list("matricula_id", "entregue"))
     form = None
     form_avaliacao = NovaAvaliacaoForm(oferta=oferta)
 
@@ -174,18 +198,26 @@ def notas(request):
     elif request.method == "POST":
         if avaliacao is None:
             raise Http404("Escolha uma avaliação.")
-        form = NotasForm(request.POST, matriculas=matriculas, notas_atuais=notas_atuais)
+        form = NotasForm(
+            request.POST,
+            matriculas=matriculas,
+            notas_atuais=notas_atuais,
+            entregas_atuais=entregas_atuais,
+        )
         if form.is_valid():
             alteradas = servicos.salvar_notas(avaliacao, form.valores())
+            entregas = servicos.salvar_entregas(avaliacao, form.entregas()) if form.com_entrega else 0
             if alteradas:
                 # Avisa os alunos pela fila do Celery, depois que as notas estão gravadas.
                 avaliacao_id = avaliacao.pk
                 transaction.on_commit(
                     lambda: enfileirar(tasks.avisar_notas_publicadas, avaliacao_id)
                 )
-                plural = "ões" if alteradas > 1 else "ão"
+            if alteradas or entregas:
+                total = alteradas + entregas
+                plural = "ões" if total > 1 else "ão"
                 messages.success(
-                    request, f"Notas da {avaliacao.nome} salvas: {alteradas} alteraç{plural}."
+                    request, f"Notas da {avaliacao.nome} salvas: {total} alteraç{plural}."
                 )
             else:
                 messages.info(request, "Nenhuma nota foi alterada.")
@@ -195,7 +227,9 @@ def notas(request):
         messages.error(request, "As notas não foram salvas. Corrija os campos destacados.")
 
     if form is None and avaliacao:
-        form = NotasForm(matriculas=matriculas, notas_atuais=notas_atuais)
+        form = NotasForm(
+            matriculas=matriculas, notas_atuais=notas_atuais, entregas_atuais=entregas_atuais
+        )
 
     return render(
         request,
@@ -206,7 +240,10 @@ def notas(request):
             "avaliacoes": avaliacoes,
             "avaliacao": avaliacao,
             "form": form,
-            "linhas": [{"matricula": m, "campo": form.campo_de(m)} for m in matriculas]
+            "linhas": [
+                {"matricula": m, "campo": form.campo_de(m), "entrega": form.campo_de_entrega(m)}
+                for m in matriculas
+            ]
             if form
             else [],
             "form_avaliacao": form_avaliacao,

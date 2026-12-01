@@ -72,8 +72,10 @@ O e-mail que falha é tentado de novo pelo worker até 3 vezes, com 1 minuto ent
 
 ## Onde ver na demonstração
 
-- **Sino** no topo de qualquer tela: contador de não lidos e os últimos avisos.
-- **Notificações** (`/alertas/`): todos os avisos da pessoa, com o filtro "Não lidas".
+- **Sino** no topo de qualquer tela: contador de não lidos e os últimos avisos. Abrir o sino
+  conta como ver: os avisos mostrados viram lidos e o contador diminui na hora, sem recarregar.
+- **Notificações** (`/alertas/`): todos os avisos da pessoa, com o filtro "Não lidas". Os avisos
+  da página aberta também passam a contar como lidos.
 - **Central de alertas** (coordenação): tudo o que o sistema enviou, com filtros, indicadores
   da semana e o botão **Rodar rotina agora**.
 - Em desenvolvimento os e-mails aparecem no terminal do worker (ou do runserver, sem Redis).

@@ -15,6 +15,8 @@ erDiagram
     OFERTA ||--o{ AVALIACAO : "tem"
     AVALIACAO ||--o{ NOTA : "gera"
     MATRICULA ||--o{ NOTA : "recebe"
+    AVALIACAO ||--o{ ENTREGA : "confere (tipo Entrega)"
+    MATRICULA ||--o{ ENTREGA : "entrega"
     OFERTA ||--o{ AULA : "tem"
     AULA ||--o{ FREQUENCIA : "registra"
     MATRICULA ||--o{ FREQUENCIA : "tem"
@@ -74,6 +76,12 @@ erDiagram
         bigint matricula_id FK
         decimal valor
         datetime atualizada_em
+    }
+    ENTREGA {
+        bigint avaliacao_id FK
+        bigint matricula_id FK
+        boolean entregue
+        datetime registrada_em
     }
     AULA {
         bigint oferta_id FK
@@ -140,6 +148,7 @@ erDiagram
 - **Matricula** liga o aluno à turma, e o aluno cursa todas as disciplinas ofertadas nela.
 - **Aula** representa uma chamada. **Frequencia** é o log de presença de cada aluno nessa aula.
 - **Justificativa** aponta para uma falta real. Mesmo aprovada, ela não altera a frequência.
+- **Entrega** diz se o aluno entregou uma avaliação do tipo Entrega (uma por avaliação e matrícula). O professor marca na tela "Lançar notas"; sem registro, a entrega ainda não foi conferida. Fica separada da nota porque o trabalho pode ser conferido antes de corrigido.
 - **Avaliacao** aparece direto no calendário. **Evento** guarda as demais datas, e um evento sem oferta é institucional.
 - **Histórico simplificado:** os semestres anteriores não são cadastrados. Os créditos concluídos e o coeficiente de rendimento ficam na `Matricula`.
 

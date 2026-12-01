@@ -8,6 +8,8 @@ urlpatterns = [
     path("", views.painel, name="painel"),
     path("turmas/", views.turmas, name="turmas"),
     path("turmas/<int:pk>/", views.turma, name="turma"),
+    # Perfil do aluno, só com as disciplinas deste professor.
+    path("alunos/<int:pk>/", views.aluno, name="aluno"),
     path("notas/", views.notas, name="notas"),
     path("chamada/", views.chamada, name="chamada"),
     # Reconhecimento facial: só em turmas marcadas (apps/reconhecimento).

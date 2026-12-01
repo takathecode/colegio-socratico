@@ -1,11 +1,12 @@
 {# Sino de notificações do topo. Os dados vêm de apps/alertas/context_processors.py. #}
-{# <details> abre e fecha sem JavaScript; o portal.js só fecha ao clicar fora ou apertar Esc. #}
-<details data-sino class="relative">
-  <summary class="relative flex size-toque cursor-pointer list-none items-center justify-center rounded-controle text-slate-600 hover:bg-white/70 [&::-webkit-details-marker]:hidden"
+{# <details> abre e fecha sem JavaScript; o portal.js fecha ao clicar fora ou apertar Esc e, #}
+{# ao abrir, marca como lidos os alertas mostrados (alertas:marcar_vistos) e atualiza o contador. #}
+<details data-sino data-url-vistos="{% url 'alertas:marcar_vistos' %}" class="relative">
+  <summary data-sino-resumo class="relative flex size-toque cursor-pointer list-none items-center justify-center rounded-controle text-slate-600 hover:bg-white/70 [&::-webkit-details-marker]:hidden"
            aria-label="Notificações{% if sino_nao_lidos %}: {{ sino_nao_lidos }} não lida{{ sino_nao_lidos|pluralize }}{% endif %}">
     <i data-lucide="bell" class="size-5"></i>
     {% if sino_nao_lidos %}
-      <span class="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-micro font-semibold text-white" aria-hidden="true">{% if sino_nao_lidos > 9 %}9+{% else %}{{ sino_nao_lidos }}{% endif %}</span>
+      <span data-sino-contador class="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-micro font-semibold text-white" aria-hidden="true">{% if sino_nao_lidos > 9 %}9+{% else %}{{ sino_nao_lidos }}{% endif %}</span>
     {% endif %}
   </summary>
 
@@ -14,7 +15,7 @@
     <div class="flex items-center justify-between gap-2 border-b border-borda px-4 py-3">
       <p class="font-semibold">Notificações</p>
       {% if sino_nao_lidos %}
-        <form method="post" action="{% url 'alertas:marcar_todos' %}">
+        <form method="post" action="{% url 'alertas:marcar_todos' %}" data-sino-marcar-todas>
           {% csrf_token %}
           <input type="hidden" name="proxima" value="{{ request.get_full_path }}">
           <button type="submit" class="text-xs font-semibold text-primaria hover:underline">Marcar todas como lidas</button>
@@ -25,7 +26,7 @@
     {% if sino_recentes %}
       <ul class="max-h-[60vh] divide-y divide-borda overflow-y-auto">
         {% for alerta in sino_recentes %}
-          <li>
+          <li {% if not alerta.lido %}data-alerta-nao-lido="{{ alerta.pk }}"{% endif %}>
             <form method="post" action="{% url 'alertas:abrir' alerta.pk %}">
               {% csrf_token %}
               <button type="submit" class="flex w-full gap-3 px-4 py-3 text-left hover:bg-fundo {% if not alerta.lido %}bg-fundo{% endif %}">

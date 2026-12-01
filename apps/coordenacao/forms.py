@@ -1,11 +1,11 @@
-"""Formulários da coordenação: matrícula do aluno, turmas, disciplinas e ofertas.
+"""Formulários da coordenação: matrícula do aluno, turmas, cursos (com as disciplinas) e ofertas.
 
 As contas (criar, editar nome e e-mail, senha, desativar) são da Secretaria (apps/secretaria).
 """
 
 from django import forms
 
-from apps.academico.models import Disciplina, Matricula, Oferta, Turma
+from apps.academico.models import Curso, Disciplina, Matricula, Oferta, Turma
 from apps.academico.utilidades import CLASSES_CAMPO
 from apps.contas.models import Usuario
 
@@ -69,14 +69,15 @@ class MatriculaDoAlunoForm(EstiloMixin, forms.Form):
         return self.matricula_atual
 
 
-# --- Turmas, disciplinas e ofertas ---
+# --- Turmas e ofertas ---
 
 
 class MudancaDeCursoMixin:
     """Impede trocar o curso de algo que já está em uso.
 
     Uma oferta precisa ligar turma e disciplina do mesmo curso. Trocar o curso de uma
-    turma (ou disciplina) que já tem ofertas quebraria essa regra.
+    turma que já tem ofertas quebraria essa regra. (As disciplinas nem têm esse campo:
+    elas são cadastradas dentro da tela do próprio curso.)
     """
 
     def clean_curso(self):
@@ -118,12 +119,65 @@ class TurmaForm(MudancaDeCursoMixin, EstiloMixin, forms.ModelForm):
         return dados
 
 
-class DisciplinaForm(MudancaDeCursoMixin, EstiloMixin, forms.ModelForm):
+# --- Cursos e as disciplinas de cada curso ---
+
+
+class CursoForm(EstiloMixin, forms.ModelForm):
+    class Meta:
+        model = Curso
+        fields = ["nome", "total_creditos"]
+        widgets = {"nome": forms.TextInput(attrs={"placeholder": "Ex.: Ciência da Computação"})}
+        error_messages = {"nome": {"unique": "Já existe um curso com este nome."}}
+
+
+class DisciplinaDoCursoForm(EstiloMixin, forms.ModelForm):
+    """Uma linha da lista de disciplinas na tela do curso. O curso vem da própria tela."""
+
     class Meta:
         model = Disciplina
-        fields = ["curso", "codigo", "nome", "creditos", "carga_horaria"]
-        widgets = {"codigo": forms.TextInput(attrs={"placeholder": "Ex.: MAT204"})}
+        fields = ["codigo", "nome", "creditos", "carga_horaria"]
+        labels = {"carga_horaria": "Carga horária (h)"}
+        widgets = {
+            "codigo": forms.TextInput(attrs={"placeholder": "Ex.: MAT204"}),
+            "nome": forms.TextInput(attrs={"placeholder": "Ex.: Cálculo II"}),
+            "creditos": forms.NumberInput(attrs={"min": 0}),
+            "carga_horaria": forms.NumberInput(attrs={"min": 0}),
+        }
         error_messages = {"codigo": {"unique": "Já existe uma disciplina com este código."}}
+
+
+class BaseDisciplinasDoCursoFormSet(forms.BaseInlineFormSet):
+    """Várias disciplinas de uma vez: as já cadastradas e quantas linhas novas a pessoa quiser.
+
+    Linha nova deixada em branco é ignorada. Disciplina já oferecida em alguma turma não pode
+    ser removida (as notas e presenças dependem dela); para essas, o template nem mostra a opção.
+    """
+
+    def clean(self):
+        super().clean()
+        # O erro vai para a lista toda (non_form_errors): o Django não valida linhas marcadas
+        # para remoção, então um erro preso à linha seria ignorado.
+        em_uso = [
+            form.instance.nome
+            for form in self.forms
+            if self._should_delete_form(form)
+            and form.instance.pk
+            and form.instance.ofertas.exists()
+        ]
+        if em_uso:
+            raise forms.ValidationError(
+                f"Não é possível remover {', '.join(em_uso)}: já é oferecida em turmas."
+            )
+
+
+DisciplinasDoCursoFormSet = forms.inlineformset_factory(
+    Curso,
+    Disciplina,
+    form=DisciplinaDoCursoForm,
+    formset=BaseDisciplinasDoCursoFormSet,
+    extra=1,  # uma linha vazia para começar; o botão "Adicionar disciplina" cria outras
+    can_delete=True,
+)
 
 
 class OfertaForm(EstiloMixin, forms.ModelForm):

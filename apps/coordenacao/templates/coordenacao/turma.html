@@ -88,7 +88,7 @@
       {% include "componentes/vazio.html" with titulo="Nenhuma disciplina nesta turma" texto="Adicione as disciplinas do curso e escolha o professor de cada uma." icone="book-open" %}
     {% endif %}
     {% if not pode_adicionar and not form.is_bound %}
-      <p class="mt-3 text-xs text-slate-500">Todas as disciplinas do curso já estão nesta turma. Para oferecer outra, cadastre-a em <a href="{% url 'coordenacao:disciplinas' %}" class="font-semibold text-primaria hover:underline">Disciplinas</a>.</p>
+      <p class="mt-3 text-xs text-slate-500">Todas as disciplinas do curso já estão nesta turma. Para oferecer outra, cadastre-a no curso <a href="{% url 'coordenacao:curso_editar' turma.curso_id %}" class="font-semibold text-primaria hover:underline">{{ turma.curso.nome }}</a>.</p>
     {% endif %}
   </section>
 
@@ -107,7 +107,7 @@
       <ul class="divide-y divide-borda">
         {% for linha in linhas %}
           <li class="flex items-center justify-between gap-3 py-3">
-            <a href="{% url 'coordenacao:aluno_editar' linha.matricula.aluno.pk %}" class="min-w-0 hover:underline">
+            <a href="{% url 'coordenacao:aluno' linha.matricula.aluno.pk %}?matricula={{ linha.matricula.pk }}" class="min-w-0 hover:underline">
               <p class="truncate text-sm font-medium">{{ linha.matricula.aluno.get_full_name|default:linha.matricula.aluno.matricula }}</p>
               <p class="mt-0.5 text-xs text-slate-500">
                 RA {{ linha.matricula.aluno.matricula }} ·

@@ -212,7 +212,7 @@ class AdminAcademicoTests(TestCase):
         modelos = [
             modelo for modelo in admin.site._registry if modelo._meta.app_label == "academico"
         ]
-        self.assertEqual(len(modelos), 11)
+        self.assertEqual(len(modelos), 12)  # 11 + Entrega
         for modelo in modelos:
             nome = modelo._meta.model_name
             for acao in ("changelist", "add"):

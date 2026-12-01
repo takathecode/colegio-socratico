@@ -5,6 +5,7 @@ from .models import (
     Avaliacao,
     Curso,
     Disciplina,
+    Entrega,
     Evento,
     Frequencia,
     Justificativa,
@@ -100,6 +101,25 @@ class NotaAdmin(admin.ModelAdmin):
         "matricula__aluno__last_name",
     )
     autocomplete_fields = ("avaliacao", "matricula")
+
+
+@admin.register(Entrega)
+class EntregaAdmin(admin.ModelAdmin):
+    list_display = ("matricula", "avaliacao", "entregue", "registrada_em")
+    list_filter = ("entregue", "avaliacao__oferta__turma", "avaliacao__oferta__disciplina")
+    list_select_related = (
+        "matricula__aluno",
+        "matricula__turma",
+        "avaliacao__oferta__disciplina",
+        "avaliacao__oferta__turma",
+    )
+    search_fields = (
+        "matricula__aluno__matricula",
+        "matricula__aluno__first_name",
+        "matricula__aluno__last_name",
+    )
+    autocomplete_fields = ("avaliacao", "matricula")
+    readonly_fields = ("registrada_em",)
 
 
 @admin.register(Aula)

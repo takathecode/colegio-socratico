@@ -7,7 +7,7 @@
   <div class="flex flex-wrap items-start justify-between gap-3">
     <div>
       <h1 class="titulo-pagina">Alunos</h1>
-      <p class="subtitulo-pagina">Matrículas e situação acadêmica de cada aluno. As contas de acesso são criadas pela Secretaria.</p>
+      <p class="subtitulo-pagina">Matrículas e situação acadêmica de cada aluno. Abra o perfil para ver frequência, entregas e professores. As contas de acesso são criadas pela Secretaria.</p>
     </div>
     <div class="flex flex-wrap gap-2">
       {# Exporta com a mesma busca e os mesmos filtros da lista (uma linha por matrícula). #}
@@ -71,7 +71,7 @@
             {% for linha in pagina %}
               <tr>
                 <td class="py-3">
-                  <p class="font-medium">{{ linha.aluno.get_full_name|default:linha.aluno.matricula }}</p>
+                  <a href="{% url 'coordenacao:aluno' linha.aluno.pk %}" class="font-medium hover:text-primaria hover:underline">{{ linha.aluno.get_full_name|default:linha.aluno.matricula }}</a>
                   <p class="mt-0.5 text-xs text-slate-500">RA {{ linha.aluno.matricula }}{% if not linha.aluno.is_active %} · <span class="font-medium text-red-800">conta desativada</span>{% endif %}</p>
                 </td>
                 <td>{{ linha.matricula.turma.codigo|default:"—" }}</td>
@@ -87,6 +87,9 @@
                   {% endif %}
                 </td>
                 <td class="whitespace-nowrap text-right">
+                  <a href="{% url 'coordenacao:aluno' linha.aluno.pk %}" class="mr-3 inline-flex items-center gap-1 text-sm font-semibold text-primaria hover:underline">
+                    <i data-lucide="user-round" class="size-4"></i> Perfil
+                  </a>
                   {% if linha.matricula %}
                     <a href="{% url 'relatorios:boletim' linha.matricula.pk %}" class="mr-3 inline-flex items-center gap-1 text-sm font-semibold text-primaria hover:underline">
                       <i data-lucide="file-text" class="size-4"></i> Boletim
@@ -105,7 +108,7 @@
       <ul class="mt-2 divide-y divide-borda md:hidden">
         {% for linha in pagina %}
           <li class="flex items-center justify-between gap-3 py-3">
-            <a href="{% url 'coordenacao:aluno_editar' linha.aluno.pk %}" class="min-w-0">
+            <a href="{% url 'coordenacao:aluno' linha.aluno.pk %}" class="min-w-0">
               <p class="truncate text-sm font-medium">{{ linha.aluno.get_full_name|default:linha.aluno.matricula }}</p>
               <p class="mt-0.5 text-xs text-slate-500">
                 {{ linha.matricula.turma.codigo|default:"Sem turma" }} ·

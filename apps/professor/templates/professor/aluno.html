@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{# Perfil do aluno na área do professor: só as disciplinas que ele leciona (apps/academico/perfil_do_aluno.py). #}
+
+{% block titulo %}{{ aluno.get_full_name|default:aluno.matricula }}{% endblock %}
+{% block breadcrumb %}<a href="{% url 'professor:turmas' %}" class="hover:underline">Minhas turmas</a> / {{ aluno.get_full_name|default:aluno.matricula }}{% endblock %}
+
+{% block conteudo %}
+  <a href="{% url 'professor:turmas' %}" class="inline-flex items-center gap-1 text-sm font-semibold text-primaria hover:underline">
+    <i data-lucide="arrow-left" class="size-4"></i> Voltar para Minhas turmas
+  </a>
+
+  <div class="mt-3 flex min-w-0 items-center gap-4">
+    <span class="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primaria-suave text-lg font-semibold text-primaria" aria-hidden="true">{% include "componentes/avatar.html" with pessoa=aluno %}</span>
+    <div class="min-w-0">
+      <h1 class="titulo-pagina">{{ aluno.get_full_name|default:aluno.matricula }}</h1>
+      <p class="subtitulo-pagina">RA {{ aluno.matricula }} · Turma {{ matricula.turma.codigo }} · Desempenho e frequência nas suas aulas</p>
+      {% if matricula.situacao == "ATIVA" %}
+        <p class="mt-2">{% include "componentes/selo.html" with situacao=situacao %}</p>
+      {% else %}
+        <p class="mt-2">{% include "componentes/selo.html" with situacao=matricula.get_situacao_display %}</p>
+      {% endif %}
+    </div>
+  </div>
+
+  {% include "componentes/perfil_aluno.html" %}
+{% endblock %}

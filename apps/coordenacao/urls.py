@@ -14,6 +14,8 @@ urlpatterns = [
     path("alertas/rotina/", views.alertas_rotina, name="alertas_rotina"),
     # Alunos
     path("alunos/", views.alunos, name="alunos"),
+    # Perfil do aluno: frequência, entregas, disciplinas e professores.
+    path("alunos/<int:pk>/", views.aluno, name="aluno"),
     # Matrícula do aluno (turma e situação); a conta é da Secretaria.
     path("alunos/<int:pk>/matricula/", views.aluno_editar, name="aluno_editar"),
     # Professores
@@ -26,9 +28,9 @@ urlpatterns = [
     path("turmas/<int:pk>/excluir/", views.turma_excluir, name="turma_excluir"),
     path("ofertas/<int:pk>/editar/", views.oferta_editar, name="oferta_editar"),
     path("ofertas/<int:pk>/excluir/", views.oferta_excluir, name="oferta_excluir"),
-    # Disciplinas
-    path("disciplinas/", views.disciplinas, name="disciplinas"),
-    path("disciplinas/nova/", views.disciplina_nova, name="disciplina_nova"),
-    path("disciplinas/<int:pk>/editar/", views.disciplina_editar, name="disciplina_editar"),
-    path("disciplinas/<int:pk>/excluir/", views.disciplina_excluir, name="disciplina_excluir"),
+    # Cursos: cada curso é criado e editado junto com as suas disciplinas (várias de uma vez).
+    path("cursos/", views.cursos, name="cursos"),
+    path("cursos/novo/", views.curso_novo, name="curso_novo"),
+    path("cursos/<int:pk>/editar/", views.curso_editar, name="curso_editar"),
+    path("cursos/<int:pk>/excluir/", views.curso_excluir, name="curso_excluir"),
 ]

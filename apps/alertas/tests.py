@@ -279,6 +279,40 @@ class NotificacoesTests(BaseAlertasMixin, TestCase):
         self.assertEqual(resposta.context["sino_nao_lidos"], 2)
         self.assertContains(resposta, "Notificações: 2 não lidas")
 
+    def test_abrir_o_sino_marca_os_mostrados_e_devolve_o_novo_total(self):
+        self.client.force_login(self.aluno2)
+        painel = self.client.get(reverse("aluno:painel"))
+        ids = [alerta.pk for alerta in painel.context["sino_recentes"]]
+        self.assertContains(painel, f'data-alerta-nao-lido="{ids[0]}"')
+
+        resposta = self.client.post(reverse("alertas:marcar_vistos"), {"ids": ids[:1]})
+        self.assertEqual(resposta.json(), {"nao_lidos": 1})
+        resposta = self.client.post(reverse("alertas:marcar_vistos"), {"ids": ids})
+        self.assertEqual(resposta.json(), {"nao_lidos": 0})
+        self.assertNotContains(self.client.get(reverse("aluno:painel")), "data-sino-contador")
+
+    def test_sino_nao_marca_alerta_de_outra_pessoa(self):
+        self.client.force_login(self.aluno)
+        resposta = self.client.post(
+            reverse("alertas:marcar_vistos"), {"ids": [self.alerta.pk, "abc"]}
+        )
+        self.assertEqual(resposta.status_code, 200)
+        self.alerta.refresh_from_db()
+        self.assertIsNone(self.alerta.lido_em)
+
+    def test_marcar_vistos_exige_post(self):
+        self.client.force_login(self.aluno2)
+        resposta = self.client.get(reverse("alertas:marcar_vistos"))
+        self.assertEqual(resposta.status_code, 405)
+
+    def test_abrir_a_lista_marca_a_pagina_como_vista(self):
+        self.client.force_login(self.aluno2)
+        resposta = self.client.get(reverse("alertas:lista"))
+        # Nesta visita eles ainda aparecem como novos; no banco, já estão lidos.
+        self.assertContains(resposta, "Nova")
+        self.assertEqual(resposta.context["sino_nao_lidos"], 0)
+        self.assertFalse(Alerta.objects.filter(destinatario=self.aluno2, lido_em__isnull=True).exists())
+
     def test_abrir_marca_como_lido_e_leva_para_a_tela(self):
         self.client.force_login(self.aluno2)
         resposta = self.client.post(reverse("alertas:abrir", args=[self.alerta.pk]))

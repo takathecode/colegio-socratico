@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{# Perfil do aluno na coordenação. O corpo é o mesmo da área do professor (componentes/perfil_aluno.html). #}
+
+{% block titulo %}{{ aluno.get_full_name|default:aluno.matricula }}{% endblock %}
+{% block breadcrumb %}<a href="{% url 'coordenacao:alunos' %}" class="hover:underline">Alunos</a> / {{ aluno.get_full_name|default:aluno.matricula }}{% endblock %}
+
+{% block conteudo %}
+  <a href="{% url 'coordenacao:alunos' %}" class="inline-flex items-center gap-1 text-sm font-semibold text-primaria hover:underline">
+    <i data-lucide="arrow-left" class="size-4"></i> Voltar para Alunos
+  </a>
+
+  <div class="mt-3 flex flex-wrap items-start justify-between gap-4">
+    <div class="flex min-w-0 items-center gap-4">
+      <span class="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primaria-suave text-lg font-semibold text-primaria" aria-hidden="true">{% include "componentes/avatar.html" with pessoa=aluno %}</span>
+      <div class="min-w-0">
+        <h1 class="titulo-pagina">{{ aluno.get_full_name|default:aluno.matricula }}</h1>
+        <p class="subtitulo-pagina">
+          RA {{ aluno.matricula }}{% if matricula %} · {{ matricula.turma.curso.nome }} · Turma {{ matricula.turma.codigo }} · Matrícula {{ matricula.get_situacao_display|lower }}{% endif %}{% if not aluno.is_active %} · <span class="font-medium text-red-800">conta desativada</span>{% endif %}
+        </p>
+        {% if matricula and matricula.situacao == "ATIVA" %}
+          <p class="mt-2">{% include "componentes/selo.html" with situacao=situacao %}</p>
+        {% endif %}
+      </div>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      {% if matricula %}
+        <a href="{% url 'relatorios:boletim' matricula.pk %}"
+           class="botao-vidro-claro inline-flex h-10 items-center gap-2 rounded-controle px-4 text-sm font-semibold text-primaria">
+          <i data-lucide="file-text" class="size-4"></i> Boletim (PDF)
+        </a>
+      {% endif %}
+      {# Só a parte acadêmica: nome, e-mail e senha são alterados pela Secretaria. #}
+      <a href="{% url 'coordenacao:aluno_editar' aluno.pk %}"
+         class="botao-vidro inline-flex h-10 items-center gap-2 rounded-controle px-4 text-sm font-semibold text-white">
+        {% if matriculas %}<i data-lucide="pencil" class="size-4"></i> Editar matrícula{% else %}<i data-lucide="user-plus" class="size-4"></i> Matricular{% endif %}
+      </a>
+    </div>
+  </div>
+
+  {% if matriculas %}
+    {% include "componentes/perfil_aluno.html" %}
+    <p class="mt-4 flex items-start gap-2 text-xs text-slate-500">
+      <i data-lucide="info" class="size-4 shrink-0"></i>
+      Nome, e-mail e senha do aluno são alterados pela Secretaria. Aqui a coordenação edita a turma e a situação da matrícula.
+    </p>
+  {% else %}
+    <section class="cartao mt-5 p-5">
+      {% include "componentes/vazio.html" with titulo="Aluno sem matrícula" texto="Matricule o aluno em uma turma para acompanhar a frequência, as entregas e as notas." icone="graduation-cap" %}
+    </section>
+  {% endif %}
+{% endblock %}

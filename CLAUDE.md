@@ -55,7 +55,7 @@ carregado pelo bloco `scripts` do `esqueleto.html`). Sem React/Vue.
 ```
 config/            settings.py, urls.py, celery.py
 apps/contas/       Usuario customizado, login, redirecionamento e decorators de perfil
-apps/academico/    Curso, Turma, Disciplina, Oferta, Matricula, Avaliacao, Nota, Aula, Frequencia, Justificativa, Evento (DER em docs/DER.md)
+apps/academico/    Curso, Turma, Disciplina, Oferta, Matricula, Avaliacao, Nota, Entrega, Aula, Frequencia, Justificativa, Evento (DER em docs/DER.md); perfil_do_aluno.py (perfil usado pela coordenação e pelo professor)
 apps/aluno/        views e templates da área do aluno        → /aluno/
 apps/professor/    views e templates da área do professor    → /professor/
 apps/coordenacao/  views e templates da área do coordenador  → /coordenacao/
@@ -92,11 +92,12 @@ ml/                modelo treinado (.joblib), versionado para a Vercel (treinou 
 ## Funções por perfil
 - **Aluno:** painel, notas e boletim (PDF), frequência, justificar ausência (com anexo),
   calendário acadêmico, mensagens, financeiro (opcional/extra).
-- **Professor:** minhas turmas, lançar notas, chamada (manual; reconhecimento facial na turma Cinemática),
-  avaliar justificativas, gráficos de desempenho da turma, mensagens, videochamada com a coordenação.
-- **Coordenador:** visão geral, alunos em risco de evasão, matrícula dos alunos nas turmas,
-  professores das disciplinas, turmas e disciplinas, relatórios PDF/Excel, central de alertas,
-  videochamada com os professores. Não cria contas nem troca senhas.
+- **Professor:** minhas turmas, lançar notas (e marcar entregas), chamada (manual; reconhecimento facial na turma Cinemática),
+  avaliar justificativas, gráficos de desempenho da turma, perfil do aluno só com as próprias disciplinas,
+  mensagens, videochamada com a coordenação.
+- **Coordenador:** visão geral, alunos em risco de evasão, perfil de cada aluno e matrícula nas turmas,
+  professores das disciplinas, turmas, cursos (cada curso com as suas disciplinas), relatórios PDF/Excel,
+  central de alertas, videochamada com os professores. Não cria contas nem troca senhas.
 - **Secretaria:** só acessos: visão geral de acessos, contas (criar, editar nome/e-mail,
   enviar link de nova senha, senha provisória, desbloquear, desativar/reativar), histórico de
   auditoria e mensagens com alunos. Não vê notas, frequência, riscos, relatórios nem financeiro.
@@ -211,6 +212,25 @@ ml/                modelo treinado (.joblib), versionado para a Vercel (treinou 
     escurecido para `#56677F`, porque o original dava 4,44:1 sobre o fundo (WCAG AA pede 4,5), e nenhum texto ficou
     abaixo de 4,5:1 nas 28 telas auditadas; 31 telas sem rolagem lateral em 375, 768 e 1280 px (emulação no
     Chrome). O vidro continua só nas barras e nos botões.
+  - Correções pedidas depois do teste com usuário (sino, perfil do aluno e cursos): o sino passa a baixar o contador
+    ao ser aberto (os alertas mostrados viram lidos por `POST alertas:marcar_vistos`, chamado pelo `portal.js`, que
+    devolve o novo total em JSON; na lista aberta eles continuam destacados até a próxima página), e a tela
+    `/alertas/` marca como lidos os alertas da página mostrada; perfil do aluno (`coordenacao:aluno` e
+    `professor:aluno`, mesmo corpo em `componentes/perfil_aluno.html`, montado por `apps/academico/perfil_do_aluno.py`):
+    média, frequência, entregas e faltas, calendário de presenças com setas de mês e filtro por disciplina (o mesmo
+    `semanas_de_frequencia` do aluno, agora com `ofertas_ids`), lista de entregas, desempenho por disciplina e, só na
+    coordenação, os professores ordenados pelas aulas em que o aluno esteve presente; o professor só vê as próprias
+    disciplinas (aluno fora das turmas dele dá 404) e não vê o ranking de professores; editar o cadastro pela
+    coordenação continua sendo só a matrícula (nome e e-mail seguem com a Secretaria); entregas: model novo
+    `academico.Entrega` (avaliação do tipo Entrega + matrícula, `entregue` sim/não, uma por par; sem registro =
+    "Não conferida", e "No prazo" antes do vencimento), marcado na tela "Lançar notas" (coluna só nas avaliações do
+    tipo Entrega; nota lançada sem marcação conta como entregue), e o `popular_demo` cria uma "Lista de exercícios"
+    vencida por disciplina, sem nota (sorteio próprio, para não mudar as médias e os riscos da demonstração); a aba
+    "Disciplinas" da coordenação virou "Cursos" (`coordenacao:cursos`, `curso_novo`, `curso_editar`,
+    `curso_excluir`): o curso é criado ou editado junto com as disciplinas, num formset (`DisciplinasDoCursoFormSet`)
+    com o botão "Adicionar disciplina" (`portal.js`, `[data-formset]`), tudo salvo numa transação; linha em branco é
+    ignorada e disciplina já oferecida em turma não pode ser removida; as rotas `disciplina_*` saíram. Migração
+    `academico/0004_entrega` já aplicada no Supabase.
 - [ ] 14. Publicação na Vercel (configuração pronta; falta criar o projeto na Vercel e publicar)
   - Decisões: suporte nativo da Vercel ao Django (detecta o `manage.py` e usa o `WSGI_APPLICATION`), sem `builds`/`routes` e sem biblioteca nova; `STATIC_ROOT = staticfiles/` faz a Vercel rodar o `collectstatic` no build e servir pelo CDN (sem WhiteNoise); `CELERY_SEM_REDIS=True` na Vercel e rotina das 6h pelo Cron do `vercel.json` (`0 9 * * *` UTC) chamando `GET /tarefas/rotina-diaria/` (`apps/alertas/cron.py`, fora de namespace e da varredura de permissões, com testes próprios em `test_cron.py`), protegido por `Authorization: Bearer <CRON_SECRET>` com `secrets.compare_digest` e 404 sem segredo ou com `CRON_SECRET` vazio; modelo `ml/modelo_evasao.joblib` versionado (1,3 MB, mesma versão do scikit-learn do `requirements.txt`); `DATABASE_URL` na porta 6543 (Transaction pooler) liga `CONN_MAX_AGE=0` e `DISABLE_SERVER_SIDE_CURSORS`; `VERCEL_URL` e `VERCEL_PROJECT_PRODUCTION_URL` entram sozinhos no `ALLOWED_HOSTS`; `maxDuration` 60 s; Python 3.12 (`.python-version`); migrações continuam sendo aplicadas do computador; o `Claude Setup.exe` que entrou por engano no commit "Ajustes" saiu do repositório (`*.exe` no `.gitignore`); passo a passo e variáveis em `docs/VERCEL.md`. E-mail real depende de um SMTP (sem ele, só no log).
 - [ ] 15. Chamada por reconhecimento facial (no Supabase e na branch `Guilherme-Araujo`; falta cadastrar e calibrar com os 5 alunos e levar para a `main`)

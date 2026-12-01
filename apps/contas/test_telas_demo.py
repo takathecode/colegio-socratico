@@ -112,6 +112,12 @@ class TelasComDadosDeDemonstracaoTests(ModeloTreinadoMixin, TestCase):
                 self.abrir(reverse("professor:turma", args=[oferta.pk]))
                 for tela in ("professor:notas", "professor:chamada", "professor:desempenho"):
                     self.abrir(f"{reverse(tela)}?oferta={oferta.pk}")
+                # A lista de exercícios da demonstração é uma Entrega: a tela mostra a coluna.
+                entrega = oferta.avaliacoes.filter(tipo="ENTREGA").first()
+                if entrega:
+                    self.abrir(f"{reverse('professor:notas')}?oferta={oferta.pk}&avaliacao={entrega.pk}")
+                aluno = Matricula.objects.filter(turma=oferta.turma).first().aluno
+                self.abrir(reverse("professor:aluno", args=[aluno.pk]))
                 for formato in ("pdf", "xlsx"):
                     url = reverse("relatorios:disciplina", args=[oferta.pk])
                     self.abrir(f"{url}?formato={formato}")
@@ -121,7 +127,7 @@ class TelasComDadosDeDemonstracaoTests(ModeloTreinadoMixin, TestCase):
         self.entrar("coord01")
         turma = Turma.objects.first()
         oferta = Oferta.objects.first()
-        disciplina = Disciplina.objects.first()
+        curso = Disciplina.objects.first().curso
         matricula = Matricula.objects.get(aluno__matricula="aluno05")
         for url in (
             reverse("coordenacao:turma", args=[turma.pk]),
@@ -129,8 +135,10 @@ class TelasComDadosDeDemonstracaoTests(ModeloTreinadoMixin, TestCase):
             reverse("coordenacao:turma_excluir", args=[turma.pk]),
             reverse("coordenacao:oferta_editar", args=[oferta.pk]),
             reverse("coordenacao:oferta_excluir", args=[oferta.pk]),
-            reverse("coordenacao:disciplina_editar", args=[disciplina.pk]),
-            reverse("coordenacao:disciplina_excluir", args=[disciplina.pk]),
+            reverse("coordenacao:curso_editar", args=[curso.pk]),
+            reverse("coordenacao:curso_excluir", args=[curso.pk]),
+            reverse("coordenacao:aluno", args=[matricula.aluno.pk]),
+            f"{reverse('coordenacao:aluno', args=[matricula.aluno.pk])}?disciplina={oferta.pk}",
             reverse("coordenacao:aluno_editar", args=[matricula.aluno.pk]),
             reverse("relatorios:boletim", args=[matricula.pk]),
             f"{reverse('relatorios:turma')}?turma={turma.pk}&formato=xlsx",

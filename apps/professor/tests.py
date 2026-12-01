@@ -14,6 +14,7 @@ from apps.academico.models import (
     Avaliacao,
     Curso,
     Disciplina,
+    Entrega,
     Frequencia,
     Justificativa,
     Matricula,
@@ -381,3 +382,117 @@ class JustificativasTests(BaseProfessorMixin, TestCase):
         )
         self.justificativa.refresh_from_db()
         self.assertEqual(self.justificativa.status, Justificativa.Status.APROVADA)
+
+
+@override_settings(PASSWORD_HASHERS=HASH_RAPIDO)
+class PerfilDoAlunoTests(BaseProfessorMixin, TestCase):
+    """O professor vê o perfil do aluno só com as próprias disciplinas."""
+
+    def setUp(self):
+        self.client.force_login(self.professor)
+
+    def test_professor_ve_so_as_proprias_aulas(self):
+        ontem = timezone.localdate() - timedelta(days=1)
+        url = reverse("professor:aluno", args=[self.aluno.pk])
+        resposta = self.client.get(f"{url}?mes={ontem:%Y-%m}")
+        self.assertEqual(resposta.status_code, 200)
+        # Na aula dele a Bia esteve presente; a falta na Física (outro professor) não aparece.
+        dias = {dia["data"]: dia["status"] for semana in resposta.context["semanas"] for dia in semana}
+        self.assertEqual(dias[ontem], "presenca")
+        self.assertEqual([l["oferta"] for l in resposta.context["linhas"]], [self.oferta])
+        self.assertEqual([o.pk for o in resposta.context["ofertas"]], [self.oferta.pk])
+        # O ranking de professores é só da coordenação.
+        self.assertEqual(resposta.context["professores"], [])
+        self.assertNotContains(resposta, "Professores com mais aulas")
+
+    def test_disciplina_de_outro_professor_no_filtro_e_ignorada(self):
+        url = reverse("professor:aluno", args=[self.aluno.pk])
+        resposta = self.client.get(f"{url}?disciplina={self.oferta_do_outro.pk}")
+        self.assertIsNone(resposta.context["oferta"])
+
+    def test_aluno_de_outra_turma_da_404(self):
+        curso = Curso.objects.get()
+        outra = Turma.objects.create(curso=curso, codigo="T9", semestre="2026.2", periodo=1)
+        estranho = Usuario.objects.create_user("aluno9", "senha", first_name="Eva")
+        Matricula.objects.create(aluno=estranho, turma=outra)
+        resposta = self.client.get(reverse("professor:aluno", args=[estranho.pk]))
+        self.assertEqual(resposta.status_code, 404)
+
+    def test_conta_que_nao_e_aluno_da_404(self):
+        resposta = self.client.get(reverse("professor:aluno", args=[self.outro_professor.pk]))
+        self.assertEqual(resposta.status_code, 404)
+
+    def test_turma_leva_ao_perfil(self):
+        resposta = self.client.get(reverse("professor:turma", args=[self.oferta.pk]))
+        self.assertContains(resposta, reverse("professor:aluno", args=[self.aluno.pk]))
+
+
+@override_settings(PASSWORD_HASHERS=HASH_RAPIDO)
+class EntregasTests(BaseProfessorMixin, TestCase):
+    """Em avaliação do tipo Entrega, o professor marca quem entregou na tela de notas."""
+
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        cls.trabalho = Avaliacao.objects.create(
+            oferta=cls.oferta,
+            nome="Trabalho",
+            tipo=Avaliacao.Tipo.ENTREGA,
+            data_hora=timezone.now() - timedelta(days=2),
+        )
+
+    def setUp(self):
+        self.client.force_login(self.professor)
+
+    def url(self, avaliacao):
+        return f"{reverse('professor:notas')}?oferta={self.oferta.pk}&avaliacao={avaliacao.pk}"
+
+    def test_prova_nao_tem_coluna_de_entrega(self):
+        resposta = self.client.get(self.url(self.avaliacao))
+        self.assertNotContains(resposta, f'name="entrega_{self.matricula.pk}"')
+        resposta = self.client.get(self.url(self.trabalho))
+        self.assertContains(resposta, f'name="entrega_{self.matricula.pk}"')
+
+    def test_marca_entregue_e_nao_entregue(self):
+        self.client.post(
+            self.url(self.trabalho),
+            {
+                f"nota_{self.matricula.pk}": "",
+                f"entrega_{self.matricula.pk}": "sim",
+                f"nota_{self.matricula2.pk}": "",
+                f"entrega_{self.matricula2.pk}": "nao",
+            },
+        )
+        situacoes = dict(self.trabalho.entregas.values_list("matricula_id", "entregue"))
+        self.assertEqual(situacoes, {self.matricula.pk: True, self.matricula2.pk: False})
+
+        # Voltar para "Não conferida" apaga o registro.
+        self.client.post(
+            self.url(self.trabalho),
+            {
+                f"nota_{self.matricula.pk}": "",
+                f"entrega_{self.matricula.pk}": "",
+                f"nota_{self.matricula2.pk}": "",
+                f"entrega_{self.matricula2.pk}": "nao",
+            },
+        )
+        self.assertFalse(self.trabalho.entregas.filter(matricula=self.matricula).exists())
+
+    def test_nota_sem_marcacao_conta_como_entregue(self):
+        self.client.post(
+            self.url(self.trabalho),
+            {
+                f"nota_{self.matricula.pk}": "9,5",
+                f"entrega_{self.matricula.pk}": "",
+                f"nota_{self.matricula2.pk}": "",
+                f"entrega_{self.matricula2.pk}": "",
+            },
+        )
+        self.assertTrue(self.trabalho.entregas.get(matricula=self.matricula).entregue)
+        self.assertFalse(self.trabalho.entregas.filter(matricula=self.matricula2).exists())
+
+    def test_entrega_aparece_no_perfil_do_aluno(self):
+        Entrega.objects.create(avaliacao=self.trabalho, matricula=self.matricula, entregue=True)
+        resposta = self.client.get(reverse("professor:aluno", args=[self.aluno.pk]))
+        self.assertEqual(resposta.context["entregas"]["entregues"], 1)
+        self.assertContains(resposta, "Trabalho")
