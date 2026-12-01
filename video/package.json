@@ -5,6 +5,7 @@
   "description": "Vídeo motion de abertura do TCC (Instituto Socrático). Projeto separado do Django.",
   "scripts": {
     "previa": "node scripts/servidor.mjs",
+    "trilha": "node scripts/trilha.mjs",
     "folha": "node render.mjs --folha",
     "render": "node render.mjs"
   },

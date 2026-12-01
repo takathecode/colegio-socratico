@@ -1,33 +1,34 @@
 // Linha do tempo do filme: ordem, duração e locução de cada cena (tabela do PROMPT_VIDEO_MOTION.md).
-// O início de cada cena é calculado somando as durações anteriores. Na Etapa 4 as durações são
-// ajustadas para os cortes caírem nas batidas da trilha (beats.json).
+// O início de cada cena é calculado somando as durações anteriores. `durRoteiro` é a duração da
+// tabela do roteiro; `dur` é a duração final, com o corte na batida da trilha (Etapa 4). Quem escreve
+// `dur` é o scripts/trilha.mjs: não editar à mão.
 
 export const FPS = 30;
 export const LARGURA = 1920;
 export const ALTURA = 1080;
 
 export const CENAS = [
-  { numero: 1, titulo: "O aluno some", dur: 12,
+  { numero: 1, titulo: "O aluno some", durRoteiro: 12, dur: 12.033,
     locucao: "Uma falta aqui. Uma nota mais baixa ali. Quando a escola percebe, o aluno já foi embora." },
-  { numero: 2, titulo: "Papéis demais", dur: 13,
+  { numero: 2, titulo: "Papéis demais", durRoteiro: 13, dur: 12.667,
     locucao: "Notas numa planilha, chamada no papel, avisos perdidos. A informação existe, mas chega tarde." },
-  { numero: 3, titulo: "A virada: o logo", dur: 10,
+  { numero: 3, titulo: "A virada: o logo", durRoteiro: 10, dur: 10.133,
     locucao: "Conheça o Instituto Socrático: gestão acadêmica inteligente." },
-  { numero: 4, titulo: "Quatro olhares", dur: 20,
+  { numero: 4, titulo: "Quatro olhares", durRoteiro: 20, dur: 20.267,
     locucao: "Um só sistema, quatro olhares. Cada pessoa vê exatamente o que precisa, e nada além disso." },
-  { numero: 5, titulo: "Chamada e notas", dur: 20,
+  { numero: 5, titulo: "Chamada e notas", durRoteiro: 20, dur: 20.267,
     locucao: "O professor faz a chamada com reconhecimento facial, lança as notas e salva com um clique. Na mesma hora, os alunos são avisados." },
-  { numero: 6, titulo: "O aluno no celular", dur: 18,
+  { numero: 6, titulo: "O aluno no celular", durRoteiro: 18, dur: 17.733,
     locucao: "O aluno acompanha notas, frequência e calendário, baixa o boletim e justifica uma falta pelo próprio celular." },
-  { numero: 7, titulo: "Risco de evasão", dur: 25,
+  { numero: 7, titulo: "Risco de evasão", durRoteiro: 25, dur: 25.333,
     locucao: "E a coordenação ganha um aliado: inteligência artificial. O sistema analisa frequência e desempenho, estima o risco de evasão de cada aluno e explica o motivo. Quando o risco é alto, o alerta chega sozinho." },
-  { numero: 8, titulo: "Videochamada", dur: 22,
+  { numero: 8, titulo: "Videochamada", durRoteiro: 22, dur: 22.8,
     locucao: "Viu um aluno em risco? A coordenação chama o professor por vídeo, direto no portal. Ele atende de qualquer tela, sem instalar nada, e os dois combinam juntos como ajudar o aluno." },
-  { numero: 9, titulo: "Mensagens e relatórios", dur: 10,
+  { numero: 9, titulo: "Mensagens e relatórios", durRoteiro: 10, dur: 10.133,
     locucao: "Mensagens com os alunos e relatórios em PDF e Excel, tudo no mesmo lugar." },
-  { numero: 10, titulo: "Segurança", dur: 12,
+  { numero: 10, titulo: "Segurança", durRoteiro: 12, dur: 12.667,
     locucao: "Com senha forte, bloqueio contra invasão e o registro de cada ação da secretaria." },
-  { numero: 11, titulo: "De volta à carteira", dur: 15,
+  { numero: 11, titulo: "De volta à carteira", durRoteiro: 15, dur: 15.2,
     locucao: "Instituto Socrático. Antes que o aluno desista, o Socrático avisa." },
 ];
 
@@ -37,7 +38,7 @@ for (const cena of CENAS) {
   cena.inicio = acumulado;
   acumulado += cena.dur;
 }
-export const DURACAO = acumulado; // 177 s = 2:57
+export const DURACAO = acumulado; // roteiro: 177 s = 2:57
 
 // Cena que está na tela no tempo t (em segundos).
 export function cenaEm(t) {
