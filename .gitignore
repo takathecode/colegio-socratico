@@ -39,3 +39,6 @@ video/node_modules/
 video/out/
 video/quadros/
 *.mp4
+# Arquivos baixados pelo capturar.mjs só para conferência (o vídeo usa os PNG)
+video/public/telas/*.pdf
+video/public/telas/*.xlsx

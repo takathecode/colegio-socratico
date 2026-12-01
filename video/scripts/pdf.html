@@ -1,0 +1,24 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>PDF → imagem</title>
+<!-- Usado pelo capturar.mjs: desenha a 1ª página de um PDF num canvas com o pdf.js. -->
+<body style="margin:0;background:#fff">
+<script type="module">
+  import * as pdfjs from "/node_modules/pdfjs-dist/build/pdf.mjs";
+  pdfjs.GlobalWorkerOptions.workerSrc = "/node_modules/pdfjs-dist/build/pdf.worker.mjs";
+
+  // Recebe o PDF em base64 e devolve a página `numero` como PNG (data URL).
+  window.desenharPdf = async (base64, numero = 1, escala = 3) => {
+    const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+    const documento = await pdfjs.getDocument({ data: bytes }).promise;
+    const pagina = await documento.getPage(numero);
+    const vista = pagina.getViewport({ scale: escala });
+    const canvas = document.createElement("canvas");
+    canvas.width = vista.width;
+    canvas.height = vista.height;
+    await pagina.render({ canvasContext: canvas.getContext("2d"), viewport: vista }).promise;
+    return { png: canvas.toDataURL("image/png"), paginas: documento.numPages };
+  };
+  window.pdfPronto = true;
+</script>
+</body>
