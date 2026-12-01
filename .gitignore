@@ -33,3 +33,9 @@ node_modules/
 
 # Instaladores e executáveis não vão para o repositório
 *.exe
+
+# Vídeo motion (pasta video/): dependências, quadros e vídeos renderizados ficam fora do Git
+video/node_modules/
+video/out/
+video/quadros/
+*.mp4
