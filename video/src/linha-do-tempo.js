@@ -40,6 +40,14 @@ for (const cena of CENAS) {
 }
 export const DURACAO = acumulado; // roteiro: 177 s = 2:57
 
+// Grade da trilha sintetizada (beats.json): uma batida = 19 quadros, um compasso = 4 batidas.
+// Todas as cenas começam num começo de compasso, então dentro de uma cena a batida k cai em
+// k * BATIDA. As cenas marcam os acontecimentos com b(k) (batida) e c(k) (compasso).
+export const BATIDA = 19 / 30;
+export const COMPASSO = 4 * BATIDA;
+export const b = (k) => k * BATIDA;
+export const c = (k) => k * COMPASSO;
+
 // Cena que está na tela no tempo t (em segundos).
 export function cenaEm(t) {
   for (const cena of CENAS) {

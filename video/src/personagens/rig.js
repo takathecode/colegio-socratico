@@ -125,14 +125,15 @@ export function criarPersonagem(cfg) {
     el("rect", { x: 200 - ombro - 18, y: 340, width: ombro * 2 + 36, height: 190, rx: 40, fill: cfg.mochila, stroke: CONTORNO, "stroke-width": LINHA }, corpo);
   }
 
-  // Pernas e sapatos
+  // Pernas e sapatos (um grupo por perna, para o passo da caminhada levantar cada uma)
   const pernas = el("g", {}, corpo);
   const calca = cfg.calca ?? "#3B4A63";
-  membro(pernas, 200 - 28 * L, 520, 200 - 30 * L, 664, calca, 36 * Math.min(L, 1.25));
-  membro(pernas, 200 + 28 * L, 520, 200 + 30 * L, 664, calca, 36 * Math.min(L, 1.25));
-  for (const lado of [-1, 1]) {
-    el("ellipse", { cx: 200 + lado * 34 * L, cy: 684, rx: 32, ry: 15, fill: cfg.sapato ?? "#2A2F3A", stroke: CONTORNO, "stroke-width": LINHA }, pernas);
-  }
+  const pernasG = [-1, 1].map((lado) => {
+    const g = el("g", {}, pernas);
+    membro(g, 200 + lado * 28 * L, 520, 200 + lado * 30 * L, 664, calca, 36 * Math.min(L, 1.25));
+    el("ellipse", { cx: 200 + lado * 34 * L, cy: 684, rx: 32, ry: 15, fill: cfg.sapato ?? "#2A2F3A", stroke: CONTORNO, "stroke-width": LINHA }, g);
+    return g;
+  });
 
   // Tronco com um tom de sombra no lado direito
   el("path", { d: troncoD, fill: roupa, stroke: CONTORNO, "stroke-width": LINHA, "stroke-linejoin": "round" }, corpo);
@@ -241,6 +242,10 @@ export function criarPersonagem(cfg) {
     const ex = EXPRESSOES[pose.expressao ?? "neutro"];
     const respira = pose.respirar ?? 0; // -1 a 1
     corpo.setAttribute("transform", `translate(${pose.x ?? 0} ${(pose.y ?? 0) + respira * 2}) rotate(${pose.inclinar ?? 0} 200 690)`);
+    // Passo: de -1 a 1; positivo levanta a perna da esquerda da tela, negativo a da direita.
+    const passo = pose.passo ?? 0;
+    pernasG[0].setAttribute("transform", `translate(0 ${-Math.max(0, passo) * 26})`);
+    pernasG[1].setAttribute("transform", `translate(0 ${-Math.max(0, -passo) * 26})`);
     const rotCabeca = (pose.cabeca?.rot ?? 0) + (pose.expressao === "desanimado" ? 4 : 0);
     const yCabeca = (pose.cabeca?.y ?? 0) + ex.cabeca - respira * 1.5;
     const transformaCabeca = `translate(0 ${yCabeca}) rotate(${rotCabeca} 200 300)`;
@@ -440,6 +445,19 @@ export const poseCelular = () => ({
   bracoE: { ombro: 10, cotovelo: -6 },
   bracoD: { ombro: -6, cotovelo: -96 },
 });
+
+// Andando (vista de frente): pernas alternadas, corpo sobe e desce, braços balançam.
+// `t` é o tempo desde que começou a andar; `ritmo` é o número de passos por segundo.
+export function poseAndando(t, ritmo = 2.4) {
+  const fase = Math.sin(t * Math.PI * ritmo);
+  return {
+    passo: fase,
+    y: -Math.abs(fase) * 10,
+    inclinar: fase * 2.5,
+    bracoE: { ombro: 12 + 10 * fase, cotovelo: -8 },
+    bracoD: { ombro: 12 - 10 * fase, cotovelo: -8 },
+  };
+}
 
 // Formato de boca a partir do volume da fala, de 0 a 1 (locução, Etapa 8).
 export const bocaDaAmplitude = (a) => (a < 0.12 ? 0 : a < 0.45 ? 1 : 2);

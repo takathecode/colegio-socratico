@@ -84,6 +84,38 @@ html, body {
   box-shadow: 0 30px 60px -30px rgba(5, 15, 35, 0.6);
 }
 
+/* Legenda da locução (componentes/legenda.js): pílula de vidro escuro, centralizada embaixo. */
+.legenda {
+  position: absolute;
+  left: 0; right: 0; bottom: 44px;
+  display: flex;
+  justify-content: center;
+  z-index: 50;
+  pointer-events: none;
+}
+.legenda-frase {
+  max-width: 1640px;
+  padding: 14px 34px 16px;
+  border-radius: 22px;
+  background: rgba(7, 22, 44, 0.66);
+  backdrop-filter: blur(14px);
+  font-size: var(--legenda);
+  line-height: 1.25;
+  font-weight: 500;
+  color: #fff;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Peças absolutas das cenas: posição e escala vêm do desenhar(t) por transform. */
+.peca {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
 /* Barra de controle do modo de pré-visualização (não aparece na renderização). */
 #controle {
   position: fixed;

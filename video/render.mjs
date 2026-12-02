@@ -7,6 +7,8 @@
 //   node render.mjs --folha            folha de contato    → out/contact_sheet.png
 //   node render.mjs --folha --cena 7   folha de uma cena   → out/contact_sheet_cena07.png
 //   node render.mjs --quadro 95.5      um quadro só        → out/quadro.png
+//   node render.mjs --quadros 20,32.5  vários quadros em grade de 2 colunas (meia resolução)
+//                                                          → out/quadros.png
 //
 // Folha de contato: um quadro por batida (beats.json). Sem beats.json, um quadro a cada
 // --passo segundos (padrão 3). --por-compasso usa uma batida a cada 4 (filme inteiro).
@@ -140,6 +142,22 @@ async function umQuadro(t) {
   console.log(`Quadro de ${relogio(t)}: out/quadro.png`);
 }
 
+// ---------- Vários quadros (para conferir detalhes em tamanho quase real) ----------
+async function variosQuadros(tempos) {
+  const { navegador, pagina, fechar } = await abrirFilme();
+  const imagens = [];
+  for (const t of tempos) imagens.push((await capturar(pagina, t, "jpeg")).toString("base64"));
+  const grade = await navegador.newPage({ viewport: { width: 1932, height: 100 } });
+  await grade.setContent(`<!doctype html><body style="margin:0;padding:4px;background:#111;display:grid;
+      grid-template-columns:960px 960px;gap:4px;font:15px system-ui;color:#ddd">${imagens
+        .map((img, i) => `<figure style="margin:0"><img style="width:960px;display:block" src="data:image/jpeg;base64,${img}">
+          <figcaption>${relogio(tempos[i])}</figcaption></figure>`)
+        .join("")}</body>`);
+  await grade.screenshot({ path: join(SAIDA, "quadros.png"), fullPage: true });
+  await fechar();
+  console.log(`Quadros (${tempos.length}): out/quadros.png`);
+}
+
 // ---------- Vídeo ----------
 async function video() {
   const { pagina, info, fechar } = await abrirFilme();
@@ -187,5 +205,6 @@ async function video() {
 }
 
 if (tem("folha")) await folhaDeContato();
+else if (opcao("quadros") !== undefined) await variosQuadros(opcao("quadros").split(",").map(Number));
 else if (opcao("quadro") !== undefined) await umQuadro(Number(opcao("quadro")));
 else await video();
