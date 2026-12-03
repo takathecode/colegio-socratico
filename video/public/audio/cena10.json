@@ -1,0 +1,85 @@
+{
+ "voz": "pt-BR-AntonioNeural",
+ "velocidade": -4,
+ "tom": "-2Hz",
+ "pedacos": [
+  {
+   "texto": "E os relatórios saem em PDF e Excel, tudo no mesmo lugar.",
+   "corte": [
+    0.022,
+    4.593
+   ],
+   "no_arquivo": 0.12,
+   "voz_comeca": 0.3,
+   "voz_termina": 4.441,
+   "legenda": [
+    0.15,
+    4.9670000000000005
+   ],
+   "cabe": true,
+   "atraso": 0.15
+  }
+ ],
+ "palavras": [
+  {
+   "palavra": "E",
+   "inicio": 0.102,
+   "fim": 0.245
+  },
+  {
+   "palavra": "os",
+   "inicio": 0.258,
+   "fim": 0.362
+  },
+  {
+   "palavra": "relatórios",
+   "inicio": 0.376,
+   "fim": 1.014
+  },
+  {
+   "palavra": "saem",
+   "inicio": 1.027,
+   "fim": 1.326
+  },
+  {
+   "palavra": "em",
+   "inicio": 1.339,
+   "fim": 1.417
+  },
+  {
+   "palavra": "PDF",
+   "inicio": 1.43,
+   "fim": 2.185
+  },
+  {
+   "palavra": "e",
+   "inicio": 2.198,
+   "fim": 2.238
+  },
+  {
+   "palavra": "Excel",
+   "inicio": 2.251,
+   "fim": 2.784
+  },
+  {
+   "palavra": "tudo",
+   "inicio": 3.071,
+   "fim": 3.37
+  },
+  {
+   "palavra": "no",
+   "inicio": 3.383,
+   "fim": 3.487
+  },
+  {
+   "palavra": "mesmo",
+   "inicio": 3.501,
+   "fim": 3.852
+  },
+  {
+   "palavra": "lugar",
+   "inicio": 3.865,
+   "fim": 4.243
+  }
+ ]
+}

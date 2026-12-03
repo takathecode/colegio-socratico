@@ -1,0 +1,121 @@
+{
+ "voz": "pt-BR-AntonioNeural",
+ "velocidade": -4,
+ "tom": "-2Hz",
+ "pedacos": [
+  {
+   "texto": "Um só sistema, quatro olhares.",
+   "corte": [
+    0.022,
+    2.644
+   ],
+   "no_arquivo": 0.17,
+   "voz_comeca": 0.35,
+   "voz_termina": 2.642,
+   "legenda": [
+    0.2,
+    7.5
+   ],
+   "cabe": true,
+   "atraso": 0.15
+  },
+  {
+   "texto": "Cada pessoa vê exatamente o que precisa, e nada além disso.",
+   "corte": [
+    3.214,
+    7.173
+   ],
+   "no_arquivo": 7.57,
+   "voz_comeca": 7.75,
+   "voz_termina": 11.279,
+   "legenda": [
+    7.6,
+    20.166999999999998
+   ],
+   "cabe": true,
+   "atraso": 0.15
+  }
+ ],
+ "palavras": [
+  {
+   "palavra": "Um",
+   "inicio": 0.102,
+   "fim": 0.297
+  },
+  {
+   "palavra": "só",
+   "inicio": 0.31,
+   "fim": 0.532
+  },
+  {
+   "palavra": "sistema",
+   "inicio": 0.545,
+   "fim": 1.17
+  },
+  {
+   "palavra": "quatro",
+   "inicio": 1.43,
+   "fim": 1.808
+  },
+  {
+   "palavra": "olhares",
+   "inicio": 1.821,
+   "fim": 2.394
+  },
+  {
+   "palavra": "Cada",
+   "inicio": 3.294,
+   "fim": 3.568
+  },
+  {
+   "palavra": "pessoa",
+   "inicio": 3.581,
+   "fim": 3.971
+  },
+  {
+   "palavra": "vê",
+   "inicio": 3.984,
+   "fim": 4.115
+  },
+  {
+   "palavra": "exatamente",
+   "inicio": 4.128,
+   "fim": 4.714
+  },
+  {
+   "palavra": "o",
+   "inicio": 4.727,
+   "fim": 4.753
+  },
+  {
+   "palavra": "que",
+   "inicio": 4.766,
+   "fim": 4.857
+  },
+  {
+   "palavra": "precisa",
+   "inicio": 4.87,
+   "fim": 5.443
+  },
+  {
+   "palavra": "e",
+   "inicio": 5.638,
+   "fim": 5.729
+  },
+  {
+   "palavra": "nada",
+   "inicio": 5.742,
+   "fim": 6.107
+  },
+  {
+   "palavra": "além",
+   "inicio": 6.12,
+   "fim": 6.38
+  },
+  {
+   "palavra": "disso",
+   "inicio": 6.393,
+   "fim": 6.823
+  }
+ ]
+}

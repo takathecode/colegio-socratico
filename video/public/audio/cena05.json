@@ -1,0 +1,172 @@
+{
+ "voz": "pt-BR-AntonioNeural",
+ "velocidade": -4,
+ "tom": "-2Hz",
+ "pedacos": [
+  {
+   "texto": "O professor faz a chamada com reconhecimento facial,",
+   "corte": [
+    0.022,
+    3.292
+   ],
+   "no_arquivo": 0.12,
+   "voz_comeca": 0.3,
+   "voz_termina": 3.321,
+   "legenda": [
+    0.15,
+    8.423333333333334
+   ],
+   "cabe": true,
+   "atraso": 0.15
+  },
+  {
+   "texto": "lança as notas e salva com um clique.",
+   "corte": [
+    3.381,
+    5.821
+   ],
+   "no_arquivo": 8.52,
+   "voz_comeca": 8.7,
+   "voz_termina": 10.809,
+   "legenda": [
+    8.549999999999999,
+    15.073333333333332
+   ],
+   "cabe": true,
+   "atraso": 0.15
+  },
+  {
+   "texto": "Na mesma hora, os alunos são avisados.",
+   "corte": [
+    6.391,
+    9.439
+   ],
+   "no_arquivo": 15.17,
+   "voz_comeca": 15.35,
+   "voz_termina": 17.967,
+   "legenda": [
+    15.2,
+    20.166999999999998
+   ],
+   "cabe": true,
+   "atraso": 0.15
+  }
+ ],
+ "palavras": [
+  {
+   "palavra": "O",
+   "inicio": 0.102,
+   "fim": 0.219
+  },
+  {
+   "palavra": "professor",
+   "inicio": 0.232,
+   "fim": 0.857
+  },
+  {
+   "palavra": "faz",
+   "inicio": 0.87,
+   "fim": 1.001
+  },
+  {
+   "palavra": "a",
+   "inicio": 1.014,
+   "fim": 1.118
+  },
+  {
+   "palavra": "chamada",
+   "inicio": 1.131,
+   "fim": 1.626
+  },
+  {
+   "palavra": "com",
+   "inicio": 1.639,
+   "fim": 1.769
+  },
+  {
+   "palavra": "reconhecimento",
+   "inicio": 1.782,
+   "fim": 2.589
+  },
+  {
+   "palavra": "facial",
+   "inicio": 2.602,
+   "fim": 3.123
+  },
+  {
+   "palavra": "lança",
+   "inicio": 3.461,
+   "fim": 3.826
+  },
+  {
+   "palavra": "as",
+   "inicio": 3.839,
+   "fim": 3.943
+  },
+  {
+   "palavra": "notas",
+   "inicio": 3.956,
+   "fim": 4.308
+  },
+  {
+   "palavra": "e",
+   "inicio": 4.321,
+   "fim": 4.451
+  },
+  {
+   "palavra": "salva",
+   "inicio": 4.464,
+   "fim": 4.868
+  },
+  {
+   "palavra": "com",
+   "inicio": 4.881,
+   "fim": 5.037
+  },
+  {
+   "palavra": "um",
+   "inicio": 5.05,
+   "fim": 5.128
+  },
+  {
+   "palavra": "clique",
+   "inicio": 5.141,
+   "fim": 5.571
+  },
+  {
+   "palavra": "Na",
+   "inicio": 6.471,
+   "fim": 6.667
+  },
+  {
+   "palavra": "mesma",
+   "inicio": 6.68,
+   "fim": 7.057
+  },
+  {
+   "palavra": "hora",
+   "inicio": 7.07,
+   "fim": 7.37
+  },
+  {
+   "palavra": "os",
+   "inicio": 7.617,
+   "fim": 7.682
+  },
+  {
+   "palavra": "alunos",
+   "inicio": 7.695,
+   "fim": 8.19
+  },
+  {
+   "palavra": "são",
+   "inicio": 8.203,
+   "fim": 8.359
+  },
+  {
+   "palavra": "avisados",
+   "inicio": 8.372,
+   "fim": 9.089
+  }
+ ]
+}

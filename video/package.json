@@ -1,0 +1,16 @@
+{
+  "name": "instituto-socratico-video",
+  "private": true,
+  "type": "module",
+  "description": "Vídeo motion de abertura do TCC (Instituto Socrático). Projeto separado do Django.",
+  "scripts": {
+    "previa": "node scripts/servidor.mjs",
+    "trilha": "node scripts/trilha.mjs",
+    "folha": "node render.mjs --folha",
+    "render": "node render.mjs"
+  },
+  "devDependencies": {
+    "pdfjs-dist": "^6.5.438",
+    "playwright-core": "^1.65.2"
+  }
+}

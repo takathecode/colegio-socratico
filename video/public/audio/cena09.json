@@ -1,0 +1,121 @@
+{
+ "voz": "pt-BR-AntonioNeural",
+ "velocidade": -4,
+ "tom": "-2Hz",
+ "pedacos": [
+  {
+   "texto": "Aluno e professor conversam pelo portal",
+   "corte": [
+    0.022,
+    2.426
+   ],
+   "no_arquivo": 0.12,
+   "voz_comeca": 0.3,
+   "voz_termina": 2.618,
+   "legenda": [
+    0.15,
+    2.7866666666666666
+   ],
+   "cabe": true,
+   "atraso": 0.15
+  },
+  {
+   "texto": "e mandam arquivos em PDF ou imagem, direto na conversa.",
+   "corte": [
+    2.426,
+    6.598
+   ],
+   "no_arquivo": 2.957,
+   "voz_comeca": 3.063,
+   "voz_termina": 6.878,
+   "legenda": [
+    2.913333333333333,
+    10.033
+   ],
+   "cabe": true,
+   "atraso": 0.15
+  }
+ ],
+ "palavras": [
+  {
+   "palavra": "Aluno",
+   "inicio": 0.102,
+   "fim": 0.584
+  },
+  {
+   "palavra": "e",
+   "inicio": 0.597,
+   "fim": 0.623
+  },
+  {
+   "palavra": "professor",
+   "inicio": 0.636,
+   "fim": 1.144
+  },
+  {
+   "palavra": "conversam",
+   "inicio": 1.157,
+   "fim": 1.704
+  },
+  {
+   "palavra": "pelo",
+   "inicio": 1.717,
+   "fim": 1.925
+  },
+  {
+   "palavra": "portal",
+   "inicio": 1.938,
+   "fim": 2.42
+  },
+  {
+   "palavra": "e",
+   "inicio": 2.433,
+   "fim": 2.485
+  },
+  {
+   "palavra": "mandam",
+   "inicio": 2.498,
+   "fim": 2.862
+  },
+  {
+   "palavra": "arquivos",
+   "inicio": 2.876,
+   "fim": 3.318
+  },
+  {
+   "palavra": "em",
+   "inicio": 3.331,
+   "fim": 3.527
+  },
+  {
+   "palavra": "PDF",
+   "inicio": 3.54,
+   "fim": 4.191
+  },
+  {
+   "palavra": "ou",
+   "inicio": 4.204,
+   "fim": 4.308
+  },
+  {
+   "palavra": "imagem",
+   "inicio": 4.321,
+   "fim": 4.816
+  },
+  {
+   "palavra": "direto",
+   "inicio": 5.05,
+   "fim": 5.519
+  },
+  {
+   "palavra": "na",
+   "inicio": 5.532,
+   "fim": 5.636
+  },
+  {
+   "palavra": "conversa",
+   "inicio": 5.649,
+   "fim": 6.248
+  }
+ ]
+}

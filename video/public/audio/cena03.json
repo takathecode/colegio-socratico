@@ -1,0 +1,60 @@
+{
+ "voz": "pt-BR-AntonioNeural",
+ "velocidade": -4,
+ "tom": "-2Hz",
+ "pedacos": [
+  {
+   "texto": "Conheça o Instituto Socrático: gestão acadêmica inteligente.",
+   "corte": [
+    0.022,
+    4.241
+   ],
+   "no_arquivo": 0.17,
+   "voz_comeca": 0.35,
+   "voz_termina": 4.139,
+   "legenda": [
+    0.2,
+    10.033
+   ],
+   "cabe": true,
+   "atraso": 0.15
+  }
+ ],
+ "palavras": [
+  {
+   "palavra": "Conheça",
+   "inicio": 0.102,
+   "fim": 0.636
+  },
+  {
+   "palavra": "o",
+   "inicio": 0.649,
+   "fim": 0.675
+  },
+  {
+   "palavra": "Instituto",
+   "inicio": 0.688,
+   "fim": 1.222
+  },
+  {
+   "palavra": "Socrático",
+   "inicio": 1.235,
+   "fim": 1.886
+  },
+  {
+   "palavra": "gestão",
+   "inicio": 2.12,
+   "fim": 2.576
+  },
+  {
+   "palavra": "acadêmica",
+   "inicio": 2.589,
+   "fim": 3.188
+  },
+  {
+   "palavra": "inteligente",
+   "inicio": 3.201,
+   "fim": 3.891
+  }
+ ]
+}

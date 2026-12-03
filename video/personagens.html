@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Folha de modelos dos personagens</title>
+  <link rel="stylesheet" href="src/tema.css">
+  <style>
+    html, body { width: auto; height: auto; overflow: visible; background: #F5F7FA; }
+    body { padding: 32px; font-family: var(--fonte-ui); color: var(--marinho); }
+    h1 { font-family: var(--fonte-destaque); font-size: 44px; font-weight: 600; }
+    .sub { color: var(--texto-2); font-size: 18px; margin: 6px 0 20px; }
+    .linha { display: grid; grid-template-columns: 220px repeat(4, 300px); gap: 12px; margin-bottom: 12px; align-items: stretch; }
+    .nome { display: flex; flex-direction: column; justify-content: center; }
+    .nome b { font-size: 24px; } .nome span { color: var(--texto-2); font-size: 16px; margin-top: 4px; }
+    .celula { background: #fff; border: 1px solid var(--borda); border-radius: 16px; height: 420px; position: relative; overflow: hidden; }
+    .celula.azul { background: var(--marinho-fundo); border-color: transparent; }
+    .celula svg { position: absolute; left: 50%; bottom: 8px; width: 215px; height: auto; transform: translateX(-50%); }
+    .cab { font-weight: 600; font-size: 16px; color: var(--texto-2); text-align: center; }
+  </style>
+</head>
+<body>
+  <h1 id="titulo"></h1>
+  <p class="sub" id="sub"></p>
+  <div class="linha"><div></div><div class="cab">Neutro</div><div class="cab">Feliz</div><div class="cab">Desanimado</div><div class="cab" id="cab4"></div></div>
+  <div id="linhas"></div>
+  <script type="module">
+    import { criarPersonagem, poseParado, poseAcenando, poseDigitando, poseCelular } from "./src/personagens/rig.js";
+    import { PRINCIPAIS, EQUIPE, RICARDO, MATHEUS } from "./src/personagens/elenco.js";
+
+    const grupo = new URLSearchParams(location.search).get("grupo") ?? "principais";
+    const lista = grupo === "equipe" ? EQUIPE : PRINCIPAIS;
+    document.getElementById("titulo").textContent = grupo === "equipe" ? "Equipe (turma Cinemática)" : "Personagens principais";
+    document.getElementById("sub").textContent =
+      "Rig em SVG: piscar, 3 bocas de fala, braços (acenar, digitar, celular) e 3 expressões. Última coluna sobre o fundo azul do vídeo.";
+    document.getElementById("cab4").textContent = "Em ação (falando, sobre o azul)";
+
+    // Pose da 4ª coluna: o gesto típico de cada um.
+    const acao = (cfg) =>
+      cfg === RICARDO ? poseDigitando(0.3) : cfg === MATHEUS ? poseCelular() : poseAcenando(0.05);
+
+    for (const cfg of lista) {
+      const linha = document.createElement("div");
+      linha.className = "linha";
+      linha.innerHTML = `<div class="nome"><b>${cfg.nome}</b><span>${cfg.papel}</span></div>`;
+      const poses = [
+        { expressao: "neutro", ...poseParado() },
+        { expressao: "feliz", ...poseParado() },
+        { expressao: "desanimado", ...poseParado() },
+        { expressao: "feliz", boca: 2, ...acao(cfg), olhar: { x: 4, y: 0 } },
+      ];
+      poses.forEach((pose, i) => {
+        const celula = document.createElement("div");
+        celula.className = "celula" + (i === 3 ? " azul" : "");
+        const p = criarPersonagem(cfg);
+        p.posar(pose);
+        celula.appendChild(p.el);
+        linha.appendChild(celula);
+      });
+      document.getElementById("linhas").appendChild(linha);
+    }
+    // Linha extra: as 3 bocas da fala e a piscada (o que a locução e o tempo vão animar).
+    if (grupo === "principais") {
+      const linha = document.createElement("div");
+      linha.className = "linha";
+      linha.innerHTML = `<div class="nome"><b>Rig de fala</b><span>bocas 0, 1 e 2 · piscando</span></div>`;
+      const poses = [{ boca: 0 }, { boca: 1 }, { boca: 2 }, { piscar: 1 }];
+      for (const pose of poses) {
+        const celula = document.createElement("div");
+        celula.className = "celula";
+        const p = criarPersonagem(MATHEUS);
+        p.posar({ expressao: "neutro", ...poseParado(), ...pose });
+        // Só o rosto, ampliado
+        p.el.style.width = "420px";
+        p.el.style.bottom = "-290px";
+        celula.appendChild(p.el);
+        linha.appendChild(celula);
+      }
+      document.getElementById("linhas").appendChild(linha);
+    }
+    await document.fonts.ready;
+    window.pronta = true;
+  </script>
+</body>
+</html>

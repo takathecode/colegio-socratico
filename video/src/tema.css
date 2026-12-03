@@ -1,0 +1,132 @@
+/* Tema do vídeo: as mesmas cores do sistema (assets/tailwind.css) e duas fontes.
+   - Fraunces (destaque): só em títulos grandes. Serifada e "macia" (eixo SOFT), passa a ideia de
+     escola e sabedoria (o Sócrates do logo) sem ficar séria demais para os personagens cartunizados.
+   - Inter (interface): legendas, rótulos e tudo o que imita a tela do sistema. */
+
+@font-face {
+  font-family: "Fraunces";
+  src: url("../public/fontes/Fraunces.ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("../public/fontes/Inter.ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: block;
+}
+
+:root {
+  /* Marca. A primária é a ÚNICA cor de destaque do filme. */
+  --marinho: #0B2545;
+  --marinho-fundo: #0E2D54;      /* um passo acima do marinho, para o fundo azul das cenas */
+  --primaria: #1F4E8C;
+  --primaria-clara: #3F72B8;     /* a primária mais clara, para aparecer sobre o fundo escuro */
+  --primaria-suave: #EAF0F8;
+  --fundo: #F5F7FA;
+  --borda: #E5E9F0;
+  --texto: #0B2545;
+  --texto-2: #56677F;
+
+  /* Selos: só dentro das telas do sistema e nas cenas 7 e 8. */
+  --ok: #15803D;
+  --ok-suave: #F0FDF4;
+  --atencao: #D97706;
+  --atencao-suave: #FFFBEB;
+  --perigo: #C62828;
+  --perigo-suave: #FEF2F2;
+
+  /* Tipografia */
+  --fonte-destaque: "Fraunces", Georgia, serif;
+  --fonte-ui: "Inter", system-ui, sans-serif;
+  --legenda: 46px;                /* mínimo do briefing: 40 px em 1080p */
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: #000;
+}
+
+#palco {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  font-family: var(--fonte-ui);
+  color: #fff;
+  background: var(--marinho);
+}
+
+/* Cada cena ocupa o palco inteiro; o main.js mostra só a cena do tempo atual. */
+.cena {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.destaque {
+  font-family: var(--fonte-destaque);
+  font-variation-settings: "SOFT" 100, "WONK" 0, "opsz" 144;
+  letter-spacing: -0.02em;
+}
+
+/* Cartão de vidro fosco (sem brilho e sem borda de moldura, só um fio claro). */
+.vidro {
+  background: rgba(255, 255, 255, 0.10);
+  backdrop-filter: blur(24px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 28px;
+  box-shadow: 0 30px 60px -30px rgba(5, 15, 35, 0.6);
+}
+
+/* Legenda da locução (componentes/legenda.js): pílula de vidro escuro, centralizada embaixo. */
+.legenda {
+  position: absolute;
+  left: 0; right: 0; bottom: 44px;
+  display: flex;
+  justify-content: center;
+  z-index: 50;
+  pointer-events: none;
+}
+.legenda-frase {
+  max-width: 1640px;
+  padding: 14px 34px 16px;
+  border-radius: 22px;
+  background: rgba(7, 22, 44, 0.66);
+  backdrop-filter: blur(14px);
+  font-size: var(--legenda);
+  line-height: 1.25;
+  font-weight: 500;
+  color: #fff;
+  text-align: center;
+  text-wrap: balance;
+  white-space: pre-line;          /* "\n" na frase quebra a linha e a pílula fica do tamanho dela */
+}
+
+/* Peças absolutas das cenas: posição e escala vêm do desenhar(t) por transform. */
+.peca {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+/* Barra de controle do modo de pré-visualização (não aparece na renderização). */
+#controle {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  display: flex; gap: 12px; align-items: center;
+  padding: 10px 16px;
+  background: rgba(0, 0, 0, 0.75);
+  font: 14px system-ui, sans-serif;
+  color: #fff;
+  z-index: 10;
+}
+#controle input[type="range"] { flex: 1; }
+#controle button { padding: 4px 12px; font: inherit; cursor: pointer; }

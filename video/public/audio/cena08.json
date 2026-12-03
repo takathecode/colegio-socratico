@@ -1,0 +1,233 @@
+{
+ "voz": "pt-BR-AntonioNeural",
+ "velocidade": -1,
+ "tom": "-2Hz",
+ "pedacos": [
+  {
+   "texto": "Viu um aluno em risco?",
+   "corte": [
+    0.021,
+    1.689
+   ],
+   "no_arquivo": 0.12,
+   "voz_comeca": 0.3,
+   "voz_termina": 1.638,
+   "legenda": [
+    0.15,
+    2.09
+   ],
+   "cabe": true,
+   "atraso": 0.15
+  },
+  {
+   "texto": "A coordenação chama o professor por vídeo, direto no portal.",
+   "corte": [
+    2.231,
+    6.184
+   ],
+   "no_arquivo": 2.187,
+   "voz_comeca": 2.367,
+   "voz_termina": 5.99,
+   "legenda": [
+    2.216666666666667,
+    6.016666666666667
+   ],
+   "cabe": true,
+   "atraso": 0.15
+  },
+  {
+   "texto": "Ele atende de qualquer tela, sem instalar nada,",
+   "corte": [
+    6.726,
+    9.71
+   ],
+   "no_arquivo": 6.19,
+   "voz_comeca": 6.37,
+   "voz_termina": 9.148,
+   "legenda": [
+    6.143333333333333,
+    11.399999999999999
+   ],
+   "cabe": true,
+   "atraso": 0.23
+  },
+  {
+   "texto": "e os dois combinam juntos como ajudar o aluno.",
+   "corte": [
+    9.756,
+    12.799
+   ],
+   "no_arquivo": 11.497,
+   "voz_comeca": 11.677,
+   "voz_termina": 14.29,
+   "legenda": [
+    11.526666666666666,
+    22.7
+   ],
+   "cabe": true,
+   "atraso": 0.15
+  }
+ ],
+ "palavras": [
+  {
+   "palavra": "Viu",
+   "inicio": 0.101,
+   "fim": 0.353
+  },
+  {
+   "palavra": "um",
+   "inicio": 0.366,
+   "fim": 0.505
+  },
+  {
+   "palavra": "aluno",
+   "inicio": 0.517,
+   "fim": 0.871
+  },
+  {
+   "palavra": "em",
+   "inicio": 0.883,
+   "fim": 0.946
+  },
+  {
+   "palavra": "risco",
+   "inicio": 0.959,
+   "fim": 1.439
+  },
+  {
+   "palavra": "A",
+   "inicio": 2.311,
+   "fim": 2.437
+  },
+  {
+   "palavra": "coordenação",
+   "inicio": 2.45,
+   "fim": 3.144
+  },
+  {
+   "palavra": "chama",
+   "inicio": 3.157,
+   "fim": 3.434
+  },
+  {
+   "palavra": "o",
+   "inicio": 3.447,
+   "fim": 3.472
+  },
+  {
+   "palavra": "professor",
+   "inicio": 3.485,
+   "fim": 4.002
+  },
+  {
+   "palavra": "por",
+   "inicio": 4.015,
+   "fim": 4.192
+  },
+  {
+   "palavra": "vídeo",
+   "inicio": 4.205,
+   "fim": 4.558
+  },
+  {
+   "palavra": "direto",
+   "inicio": 4.785,
+   "fim": 5.265
+  },
+  {
+   "palavra": "no",
+   "inicio": 5.278,
+   "fim": 5.391
+  },
+  {
+   "palavra": "portal",
+   "inicio": 5.404,
+   "fim": 5.934
+  },
+  {
+   "palavra": "Ele",
+   "inicio": 6.806,
+   "fim": 6.995
+  },
+  {
+   "palavra": "atende",
+   "inicio": 7.008,
+   "fim": 7.462
+  },
+  {
+   "palavra": "de",
+   "inicio": 7.475,
+   "fim": 7.563
+  },
+  {
+   "palavra": "qualquer",
+   "inicio": 7.576,
+   "fim": 7.98
+  },
+  {
+   "palavra": "tela",
+   "inicio": 7.992,
+   "fim": 8.346
+  },
+  {
+   "palavra": "sem",
+   "inicio": 8.611,
+   "fim": 8.763
+  },
+  {
+   "palavra": "instalar",
+   "inicio": 8.775,
+   "fim": 9.205
+  },
+  {
+   "palavra": "nada",
+   "inicio": 9.217,
+   "fim": 9.583
+  },
+  {
+   "palavra": "e",
+   "inicio": 9.836,
+   "fim": 9.95
+  },
+  {
+   "palavra": "os",
+   "inicio": 9.962,
+   "fim": 10.101
+  },
+  {
+   "palavra": "dois",
+   "inicio": 10.114,
+   "fim": 10.404
+  },
+  {
+   "palavra": "combinam",
+   "inicio": 10.417,
+   "fim": 10.922
+  },
+  {
+   "palavra": "juntos",
+   "inicio": 10.934,
+   "fim": 11.338
+  },
+  {
+   "palavra": "como",
+   "inicio": 11.351,
+   "fim": 11.566
+  },
+  {
+   "palavra": "ajudar",
+   "inicio": 11.578,
+   "fim": 11.97
+  },
+  {
+   "palavra": "o",
+   "inicio": 11.982,
+   "fim": 12.045
+  },
+  {
+   "palavra": "aluno",
+   "inicio": 12.058,
+   "fim": 12.449
+  }
+ ]
+}
