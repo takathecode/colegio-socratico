@@ -201,6 +201,9 @@ class EsqueciMinhaSenhaTests(TestCase):
         self.assertEqual(tipo, "text/html")
         self.assertIn("Criar nova senha", html)
         self.assertIn(self.link_do_email(), html)
+        # Comentário do template nunca aparece no e-mail ({# #} em várias linhas vazava como texto).
+        self.assertNotIn("{#", html)
+        self.assertNotIn("Logo (Sócrates", html)
 
     def test_tela_verifique_seu_email_mostra_o_horario_exato(self):
         self.pedir_link()
