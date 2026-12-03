@@ -1,0 +1,91 @@
+{
+ "voz": "pt-BR-AntonioNeural",
+ "velocidade": -4,
+ "tom": "-2Hz",
+ "pedacos": [
+  {
+   "texto": "Instituto Socrático.",
+   "corte": [
+    0.022,
+    1.68
+   ],
+   "no_arquivo": 0.12,
+   "voz_comeca": 0.3,
+   "voz_termina": 1.628,
+   "legenda": [
+    0.15,
+    2.026666666666667
+   ],
+   "cabe": true,
+   "atraso": 0.15
+  },
+  {
+   "texto": "Antes que o aluno desista, o Socrático avisa.",
+   "corte": [
+    2.251,
+    5.676
+   ],
+   "no_arquivo": 2.123,
+   "voz_comeca": 2.303,
+   "voz_termina": 5.298,
+   "legenda": [
+    2.1533333333333333,
+    6.333333333333333
+   ],
+   "cabe": true,
+   "atraso": 0.15
+  }
+ ],
+ "palavras": [
+  {
+   "palavra": "Instituto",
+   "inicio": 0.102,
+   "fim": 0.753
+  },
+  {
+   "palavra": "Socrático",
+   "inicio": 0.766,
+   "fim": 1.43
+  },
+  {
+   "palavra": "Antes",
+   "inicio": 2.331,
+   "fim": 2.747
+  },
+  {
+   "palavra": "que",
+   "inicio": 2.76,
+   "fim": 2.852
+  },
+  {
+   "palavra": "o",
+   "inicio": 2.865,
+   "fim": 2.93
+  },
+  {
+   "palavra": "aluno",
+   "inicio": 2.943,
+   "fim": 3.268
+  },
+  {
+   "palavra": "desista",
+   "inicio": 3.281,
+   "fim": 3.854
+  },
+  {
+   "palavra": "o",
+   "inicio": 4.128,
+   "fim": 4.206
+  },
+  {
+   "palavra": "Socrático",
+   "inicio": 4.219,
+   "fim": 4.844
+  },
+  {
+   "palavra": "avisa",
+   "inicio": 4.857,
+   "fim": 5.326
+  }
+ ]
+}

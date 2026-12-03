@@ -4,33 +4,33 @@
  "tom": "-2Hz",
  "pedacos": [
   {
-   "texto": "Instituto Socrático.",
+   "texto": "E o aluno que esqueceu a senha? Temos solução também.",
    "corte": [
     0.022,
-    1.68
+    4.404
    ],
    "no_arquivo": 0.12,
    "voz_comeca": 0.3,
-   "voz_termina": 1.628,
+   "voz_termina": 4.352,
    "legenda": [
     0.15,
-    2.026666666666667
+    6.079999999999999
    ],
    "cabe": true,
    "atraso": 0.15
   },
   {
-   "texto": "Antes que o aluno desista, o Socrático avisa.",
+   "texto": "Ele pede o link pelo e-mail e cria uma senha nova em instantes.",
    "corte": [
-    2.251,
-    5.676
+    4.972,
+    8.931
    ],
-   "no_arquivo": 2.123,
-   "voz_comeca": 2.303,
-   "voz_termina": 5.298,
+   "no_arquivo": 6.177,
+   "voz_comeca": 6.357,
+   "voz_termina": 9.885,
    "legenda": [
-    2.1533333333333333,
-    6.333333333333333
+    6.206666666666667,
+    12.567
    ],
    "cabe": true,
    "atraso": 0.15
@@ -38,54 +38,119 @@
  ],
  "palavras": [
   {
-   "palavra": "Instituto",
+   "palavra": "E",
    "inicio": 0.102,
-   "fim": 0.753
-  },
-  {
-   "palavra": "Socrático",
-   "inicio": 0.766,
-   "fim": 1.43
-  },
-  {
-   "palavra": "Antes",
-   "inicio": 2.331,
-   "fim": 2.747
-  },
-  {
-   "palavra": "que",
-   "inicio": 2.76,
-   "fim": 2.852
+   "fim": 0.219
   },
   {
    "palavra": "o",
-   "inicio": 2.865,
-   "fim": 2.93
+   "inicio": 0.232,
+   "fim": 0.297
   },
   {
    "palavra": "aluno",
-   "inicio": 2.943,
-   "fim": 3.268
+   "inicio": 0.31,
+   "fim": 0.727
   },
   {
-   "palavra": "desista",
-   "inicio": 3.281,
-   "fim": 3.854
+   "palavra": "que",
+   "inicio": 0.74,
+   "fim": 0.831
+  },
+  {
+   "palavra": "esqueceu",
+   "inicio": 0.844,
+   "fim": 1.352
+  },
+  {
+   "palavra": "a",
+   "inicio": 1.365,
+   "fim": 1.43
+  },
+  {
+   "palavra": "senha",
+   "inicio": 1.443,
+   "fim": 1.938
+  },
+  {
+   "palavra": "Temos",
+   "inicio": 2.839,
+   "fim": 3.151
+  },
+  {
+   "palavra": "solução",
+   "inicio": 3.164,
+   "fim": 3.672
+  },
+  {
+   "palavra": "também",
+   "inicio": 3.685,
+   "fim": 4.154
+  },
+  {
+   "palavra": "Ele",
+   "inicio": 5.052,
+   "fim": 5.273
+  },
+  {
+   "palavra": "pede",
+   "inicio": 5.286,
+   "fim": 5.56
   },
   {
    "palavra": "o",
-   "inicio": 4.128,
-   "fim": 4.206
+   "inicio": 5.573,
+   "fim": 5.599
   },
   {
-   "palavra": "Socrático",
-   "inicio": 4.219,
-   "fim": 4.844
+   "palavra": "link",
+   "inicio": 5.612,
+   "fim": 5.912
   },
   {
-   "palavra": "avisa",
-   "inicio": 4.857,
-   "fim": 5.326
+   "palavra": "pelo",
+   "inicio": 5.925,
+   "fim": 6.12
+  },
+  {
+   "palavra": "e-mail",
+   "inicio": 6.133,
+   "fim": 6.563
+  },
+  {
+   "palavra": "e",
+   "inicio": 6.576,
+   "fim": 6.654
+  },
+  {
+   "palavra": "cria",
+   "inicio": 6.667,
+   "fim": 6.875
+  },
+  {
+   "palavra": "uma",
+   "inicio": 6.888,
+   "fim": 7.031
+  },
+  {
+   "palavra": "senha",
+   "inicio": 7.044,
+   "fim": 7.37
+  },
+  {
+   "palavra": "nova",
+   "inicio": 7.383,
+   "fim": 7.708
+  },
+  {
+   "palavra": "em",
+   "inicio": 7.721,
+   "fim": 7.813
+  },
+  {
+   "palavra": "instantes",
+   "inicio": 7.826,
+   "fim": 8.581
   }
  ]
 }

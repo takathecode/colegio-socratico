@@ -16,8 +16,9 @@ import cena09 from "./cenas/cena09.js";
 import cena10 from "./cenas/cena10.js";
 import cena11 from "./cenas/cena11.js";
 import cena12 from "./cenas/cena12.js";
+import cena13 from "./cenas/cena13.js";
 
-const MODULOS = [cena01, cena02, cena03, cena04, cena05, cena06, cena07, cena08, cena09, cena10, cena11, cena12];
+const MODULOS = [cena01, cena02, cena03, cena04, cena05, cena06, cena07, cena08, cena09, cena10, cena11, cena12, cena13];
 const palco = document.getElementById("palco");
 
 // Cada cena ganha a sua <div class="cena"> e monta os elementos uma vez só.

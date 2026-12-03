@@ -4,17 +4,17 @@
  "tom": "-2Hz",
  "pedacos": [
   {
-   "texto": "Com senha forte, bloqueio contra invasão\ne o registro de cada ação da secretaria.",
+   "texto": "E os relatórios saem em PDF e Excel, tudo no mesmo lugar.",
    "corte": [
     0.022,
-    5.244
+    4.593
    ],
    "no_arquivo": 0.12,
    "voz_comeca": 0.3,
-   "voz_termina": 5.092,
+   "voz_termina": 4.441,
    "legenda": [
     0.15,
-    7.5
+    4.9670000000000005
    ],
    "cabe": true,
    "atraso": 0.15
@@ -22,74 +22,64 @@
  ],
  "palavras": [
   {
-   "palavra": "Com",
+   "palavra": "E",
    "inicio": 0.102,
-   "fim": 0.323
+   "fim": 0.245
   },
   {
-   "palavra": "senha",
-   "inicio": 0.336,
-   "fim": 0.662
+   "palavra": "os",
+   "inicio": 0.258,
+   "fim": 0.362
   },
   {
-   "palavra": "forte",
-   "inicio": 0.675,
-   "fim": 1.157
+   "palavra": "relatórios",
+   "inicio": 0.376,
+   "fim": 1.014
   },
   {
-   "palavra": "bloqueio",
-   "inicio": 1.417,
-   "fim": 1.86
+   "palavra": "saem",
+   "inicio": 1.027,
+   "fim": 1.326
   },
   {
-   "palavra": "contra",
-   "inicio": 1.873,
-   "fim": 2.146
+   "palavra": "em",
+   "inicio": 1.339,
+   "fim": 1.417
   },
   {
-   "palavra": "invasão",
-   "inicio": 2.159,
-   "fim": 2.667
+   "palavra": "PDF",
+   "inicio": 1.43,
+   "fim": 2.185
   },
   {
    "palavra": "e",
-   "inicio": 2.68,
-   "fim": 2.732
+   "inicio": 2.198,
+   "fim": 2.238
   },
   {
-   "palavra": "o",
-   "inicio": 2.745,
+   "palavra": "Excel",
+   "inicio": 2.251,
    "fim": 2.784
   },
   {
-   "palavra": "registro",
-   "inicio": 2.797,
-   "fim": 3.331
+   "palavra": "tudo",
+   "inicio": 3.071,
+   "fim": 3.37
   },
   {
-   "palavra": "de",
-   "inicio": 3.344,
-   "fim": 3.461
+   "palavra": "no",
+   "inicio": 3.383,
+   "fim": 3.487
   },
   {
-   "palavra": "cada",
-   "inicio": 3.474,
-   "fim": 3.735
+   "palavra": "mesmo",
+   "inicio": 3.501,
+   "fim": 3.852
   },
   {
-   "palavra": "ação",
-   "inicio": 3.748,
-   "fim": 4.021
-  },
-  {
-   "palavra": "da",
-   "inicio": 4.034,
-   "fim": 4.139
-  },
-  {
-   "palavra": "secretaria",
-   "inicio": 4.152,
-   "fim": 4.894
+   "palavra": "lugar",
+   "inicio": 3.865,
+   "fim": 4.243
   }
  ]
 }

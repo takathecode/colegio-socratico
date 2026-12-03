@@ -18,7 +18,7 @@ resultado e só depois siga para a próxima.
 
 ## Contexto (o Claude lê esta seção na Etapa 0)
 
-**O que é:** um vídeo de cerca de 2:59 (no máximo 3:00), em estilo de propaganda de produto, que abre a apresentação do
+**O que é:** um vídeo de cerca de 3:07 (era no máximo 3:00; com a cena 9 de mensagens, o grupo aceitou passar), em estilo de propaganda de produto, que abre a apresentação do
 TCC do Instituto Socrático (15 a 20 min). Público: banca e colegas que ainda não conhecem o sistema.
 Frase-mensagem: **"Antes que o aluno desista, o Socrático avisa."**
 
@@ -37,14 +37,14 @@ controle de qualidade). Formato 1920×1080, 30 fps. O filme é uma página HTML/
   só em títulos grandes.
 - **Logo/ícone:** `static/img/socrates.png` e `static/img/favicon.svg`.
 - **Estilo:** cards de vidro fosco (glassmorphism leve) sobre fundo azul, sem brilho (glow) na
-  interface, sem bordas de moldura e sem rótulos nos cantos. A cena 3 e a cena 12 **não** podem ser
+  interface, sem bordas de moldura e sem rótulos nos cantos. A cena 3 e a cena 13 **não** podem ser
   "logo centralizado em degradê com fade": o logo se forma a partir dos elementos da cena anterior.
 - **Ritmo:** algo novo a cada 2 a 4 segundos, inclusive dentro das cenas longas (a cena 7 tem 25 s,
   então precisa de uns 8 acontecimentos).
 
 **Som:**
 
-- **Locução:** gravada por nós, um arquivo por cena (`cena01.mp3` a `cena12.mp3`). A fala manda: a
+- **Locução:** gravada por nós, um arquivo por cena (`cena01.mp3` a `cena13.mp3`). A fala manda: a
   música abaixa enquanto alguém fala.
 - **Trilha e efeitos:** sintetizados em código, como a skill pede, a não ser que coloquemos um
   `trilha.mp3` em `video/public/audio/`. A grade de batidas vai para `beats.json`, e os cortes de
@@ -95,18 +95,24 @@ conversam por videochamada, e no fim ele está de volta à carteira.
 | 6 | 1:15 – 1:33 | O celular do Lucas vibra: o sino com o aviso, o gráfico de notas, o boletim em PDF e o envio de uma justificativa com anexo | "O aluno acompanha notas, frequência e calendário, baixa o boletim e justifica uma falta pelo próprio celular." |
 | 7 | 1:33 – 1:58 | Ricardo na tela Alunos em risco: as barras de probabilidade sobem, um selo vermelho aparece com os motivos. Chega o e-mail de alerta e ele se endireita na cadeira | "E a coordenação ganha um aliado: inteligência artificial. O sistema analisa frequência e desempenho, estima o risco de evasão de cada aluno e explica o motivo. Quando o risco é alto, o alerta chega sozinho." |
 | 8 | 1:58 – 2:20 | **Videochamada.** Ricardo clica em chamar a Profa. Marta. Na sala dos professores, a tela dela mostra "Ricardo está te chamando" com Atender e Recusar. Ela atende e a tela se divide: os dois conversam, com balões mostrando o gráfico do Lucas e um "vamos conversar com ele". Ao encerrar, o histórico marca a chamada como atendida | "Viu um aluno em risco? A coordenação chama o professor por vídeo, direto no portal. Ele atende de qualquer tela, sem instalar nada, e os dois combinam juntos como ajudar o aluno." |
-| 9 | 2:20 – 2:28 | Mosaico rápido: mensagens entre aluno e professor, relatório em PDF e Excel | "Mensagens com os alunos e relatórios em PDF e Excel, tudo no mesmo lugar." |
-| 10 | 2:28 – 2:37 | Ícones de cadeado, senha forte e histórico de ações | "Com senha forte, bloqueio contra invasão e o registro de cada ação da secretaria." |
-| 11 | 2:37 – 2:49 | **Esqueci minha senha.** Matheus, no celular, tenta entrar e não lembra a senha. Na tela de login clica em "Esqueci minha senha", digita a matrícula e vê o e-mail mascarado. Abre a caixa de entrada, chega o e-mail "Redefinição de senha" e ele clica no link. Na tela de nova senha, a lista de regras vai ficando marcada conforme ele digita, ele salva e aparece a mensagem de senha alterada | "E o aluno que esqueceu a senha? Temos solução também. Ele pede o link pelo e-mail e cria uma senha nova em instantes." |
-| 12 | 2:49 – 2:59 | Matheus de volta à carteira, sorrindo, com a Marta ao lado. O logo se forma, a frase final aparece grande, depois os nomes da equipe e SENAI Morvan Figueiredo | "Instituto Socrático. Antes que o aluno desista, o Socrático avisa." |
+| 9 | 2:21 – 2:31 | **Mensagens com arquivos.** Matheus, no celular, abre Mensagens, começa uma conversa com o Prof. Ricardo, anexa a lista de exercícios resolvida (PDF) e envia. A câmera corre até o Ricardo, no notebook: o aviso chega no sino, ele abre a conversa e baixa o arquivo | "Aluno e professor conversam pelo portal e mandam arquivos em PDF ou imagem, direto na conversa." |
+| 10 | 2:31 – 2:36 | Mosaico rápido: relatório em PDF e Excel, que voam para a tela Relatórios | "E os relatórios saem em PDF e Excel, tudo no mesmo lugar." |
+| 11 | 2:36 – 2:44 | Ícones de cadeado, senha forte e histórico de ações | "Com senha forte, bloqueio contra invasão e o registro de cada ação da secretaria." |
+| 12 | 2:44 – 2:57 | **Esqueci minha senha.** Matheus, no celular, tenta entrar e não lembra a senha. Na tela de login clica em "Esqueci minha senha", digita a matrícula e vê o e-mail mascarado. Abre a caixa de entrada, chega o e-mail "Redefinição de senha" e ele clica no link. Na tela de nova senha, a lista de regras vai ficando marcada conforme ele digita, ele salva e aparece a mensagem de senha alterada | "E o aluno que esqueceu a senha? Temos solução também. Ele pede o link pelo e-mail e cria uma senha nova em instantes." |
+| 13 | 2:57 – 3:07 | Matheus de volta à carteira, sorrindo, com a Marta ao lado. O logo se forma, a frase final aparece grande, depois os nomes da equipe e SENAI Morvan Figueiredo | "Instituto Socrático. Antes que o aluno desista, o Socrático avisa." |
 
-**Observações da cena 11 (esqueci minha senha):**
+**Observações da cena 12 (esqueci minha senha):**
 - Mostrar só o que o sistema faz: matrícula (guardada na sessão, nunca na URL) → e-mail cadastrado mascarado → "Verifique seu e-mail" → link de 10 minutos → nova senha com a lista de regras ao vivo (10 a 128 caracteres, maiúscula, minúscula, número e especial) → mensagem de sucesso. Sem login automático depois da troca.
 - A caixa de entrada é **genérica**, sem a marca do Gmail (marca registrada). O e-mail usa o assunto e o texto reais de `templates/contas/email/`.
 - Capturas novas na Etapa 2 (refazer só estas): login, "Esqueci minha senha", "Verifique seu e-mail", o e-mail (HTML renderizado), nova senha com a lista marcada e a mensagem de sucesso. Usar o aluno14 (Matheus) e, se o SMTP não estiver ligado, capturar o e-mail pelo corpo gerado, sem enviar nada.
-- Tempo: para caber em 3:00, as cenas 9, 10 e 12 perderam 2, 3 e 5 segundos. Se alguma locução ficar longa demais, me avise em vez de cortar.
+- Tempo: para caber em 3:00, as cenas 9, 10 e 12 (hoje 10, 11 e 13) perderam 2, 3 e 5 segundos. Se alguma locução ficar longa demais, me avise em vez de cortar.
 
-**Equipe (para a cena 12):** Felippe Takahashi, Guilherme Jorge, Lucas Varela, Gustavo Machado e Nicolas.
+**Observações da cena 9 (mensagens com arquivos, entrou depois da Etapa 9):**
+- Capturas reais (`c09-msg-*.png`): a mensagem com o PDF foi enviada de verdade pelo portal (aluno14 → prof01). O aluno só escreve aos professores da turma e à Secretaria; anexo em PDF, JPG ou PNG, até 5 MB.
+- A caixa de entrada do professor tem conversas de teste da equipe: a cena mostra só a conversa do Matheus (zoom e corte seco).
+- O mosaico de mensagens e relatórios virou só relatórios (cena 10), e o vídeo passou a ter cerca de 3:07.
+
+**Equipe (para a cena 13):** Felippe Takahashi, Guilherme Jorge, Lucas Varela, Gustavo Machado e Nicolas.
 
 ---
 
@@ -207,7 +213,7 @@ Antes desta etapa, coloque a locução gravada em `video/public/audio/` (`cena01
 
 - **Ficou rápido demais ou a legenda some antes de dar para ler:** "Na cena X, deixe cada legenda
   pelo menos 2 segundos na tela e reduza a animação, não a leitura."
-- **O vídeo passou de 3 minutos:** "Remova a cena 10 e ajuste os tempos das outras."
+- **O vídeo ficou longo demais:** "Remova a cena 11 (segurança) e ajuste os tempos das outras."
 - **Um personagem mudou de cara entre as cenas:** "Use sempre os mesmos SVGs da Etapa 3; não
   redesenhe personagem dentro de uma cena."
 - **Uma captura saiu errada ou com dado estranho:** rode o `popular_demo` de novo e peça para refazer

@@ -23,10 +23,10 @@ const SAIDA = join(RAIZ, "out");
 mkdirSync(SAIDA, { recursive: true });
 const MP3 = join(RAIZ, "public", "audio", "trilha.mp3");
 const LUFS_ALVO = -14;
-// O filme não pode passar de 3:00. Cada cena pode mudar até 1 s para cair num começo de compasso
-// (2,53 s), menos as cenas 9 a 12 (Etapa 8): com a cena 11 nova, o único encaixe abaixo de 3:00
-// tira 1,4 s da cena 10 (9 s → 7,6 s).
-const MAXIMO = 180;
+// Cada cena pode mudar até 1 s para cair num começo de compasso (2,53 s), menos as cenas 9 em diante,
+// que podem mudar 1,5 s. O roteiro pedia no máximo 3:00; com a cena 9 (mensagens) que entrou depois,
+// o grupo aceitou passar disso (cerca de 3:07), e o teto virou 3:10.
+const MAXIMO = 190;
 const FOLGAS = CENAS.map((c) => (c.numero >= 9 ? 1.5 : 1));
 
 const cortesRoteiro = [];
@@ -96,7 +96,7 @@ const MELODIA_CHAMADA = [
   [6, 0, 72, 1], [6, 1, 76, 1], [6, 2, 79, 2],
   [7, 0, 76, 4],
 ];
-// A volta do motivo do começo, agora em tom maior (cena 12).
+// A volta do motivo do começo, agora em tom maior (cena 13).
 const MOTIVO_MAIOR = [
   [0, 0, 76, 2], [0, 2, 74, 1], [0, 3, 72, 1],
   [1, 0, 74, 2], [1, 2, 71, 1], [1, 3, 74, 1],
@@ -290,6 +290,18 @@ function compor(compassosDasCenas, duracao) {
     }
 
     if (numero === 9) {
+      // Mensagens com arquivos: o groove leve do celular (como a cena 6) e um "plim" de sino a cada
+      // dois compassos, como mensagem chegando.
+      ciclo([AC.F, AC.C, AC.Gb, AC.Am], n).forEach((a, j) => {
+        pad(k0 + j, a, { corte: 1700, vel: 0.85 });
+        baixo(k0 + j, a, "seminimas", 0.9);
+        bateria(k0 + j, { bumbo: [0, 2.5], palma: [1, 3], chocalho: 0.25, vel: 0.7 });
+        arpejo(k0 + j, a, { passo: 0.25, vel: 0.55, brilho: 0.6 });
+        if (j % 2 === 0) mesa.tocar("musica", tempo(k0 + j, 2), inst.sino(j ? 81 : 84, 0.6), { ganho: 0.35, reverb: 0.5, pan: 0.25 });
+      });
+    }
+
+    if (numero === 10) {
       // Mosaico rápido: bumbo em todos os tempos e semicolcheias.
       ciclo([AC.C, AC.Gb, AC.Am, AC.F], n).forEach((a, j) => {
         pad(k0 + j, a, { corte: 2400 });
@@ -299,7 +311,7 @@ function compor(compassosDasCenas, duracao) {
       });
     }
 
-    if (numero === 10) {
+    if (numero === 11) {
       // Segurança: lá menor de novo, com o relógio de volta (o registro de cada ação).
       const prog = [...ciclo([AC.Am, AC.F, AC.C, AC.G], n - 1), AC.Gsus];
       prog.forEach((a, j) => {
@@ -312,7 +324,7 @@ function compor(compassosDasCenas, duracao) {
       });
     }
 
-    if (numero === 11) {
+    if (numero === 12) {
       // Esqueci minha senha: o Matheus no celular de novo (leve, como a cena 6), com os tiques do
       // relógio no começo (ele não lembra a senha) e o groove voltando quando o link chega.
       const prog = [...ciclo([AC.Am, AC.F, AC.C, AC.G, AC.C, AC.Gb, AC.F], n - 1), AC.Gsus];
@@ -331,7 +343,7 @@ function compor(compassosDasCenas, duracao) {
       });
     }
 
-    if (numero === 12) {
+    if (numero === 13) {
       // De volta à carteira: o motivo do começo em tom maior e o acorde final no 3º compasso
       // (logo e frase final). Depois só o acorde soando, para os nomes da equipe.
       melodia(k0, MOTIVO_MAIOR, "piano", { ganho: 0.8, reverb: 0.4 });

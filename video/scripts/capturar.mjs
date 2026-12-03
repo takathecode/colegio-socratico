@@ -11,6 +11,7 @@
 // O que este script ALTERA no banco (tudo pelas telas do próprio sistema):
 //   - c06: abrir o sino marca os avisos do aluno14 como vistos;
 //   - c08: cria uma videochamada de coord01 para prof01 (atendida e encerrada), que entra no histórico;
+//   - c09-msg: cria uma conversa do aluno14 com o prof01, com um PDF anexado, e o aviso no sino;
 //   - c10: erra a senha do aluno40 até bloquear e a Secretaria desbloqueia (fica na auditoria).
 // Nenhuma nota, chamada ou justificativa é salva.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -295,6 +296,63 @@ await bloco("c09", "mensagens e relatórios", async () => {
   const xlsx = await coord.request.get(`${BASE}/relatorios/risco/?formato=xlsx`);
   if (xlsx.ok()) writeFileSync(join(PASTA, "c09-relatorio-risco.xlsx"), await xlsx.body());
   await coord.context().close();
+});
+
+// Cena 9 (mensagens com arquivo): o Matheus, no celular, escreve ao Prof. Ricardo (prof01, professor
+// da turma dele) com um PDF anexado; o Ricardo vê o aviso no sino e abre a conversa. ALTERA o
+// banco: cria essa conversa, a mensagem e o aviso (abrir o sino marca o aviso como visto).
+const MSG = {
+  assunto: "Lista de exercícios de Cálculo II",
+  texto: "Professor, segue a minha lista resolvida. Pode dar uma olhada antes da prova?",
+  arquivo: "lista_resolvida_matheus.pdf",
+};
+await bloco("c09-msg", "mensagem com arquivo (Matheus → Prof. Ricardo)", async () => {
+  // O PDF anexado é feito aqui mesmo (a 1ª página aparece no fim da cena).
+  const pdf = join(PASTA, MSG.arquivo);
+  const rascunho = await navegador.newPage();
+  await rascunho.setContent(`<!doctype html><meta charset="utf-8"><body style="font:15px Arial;color:#1E2433;padding:48px 56px">
+    <h2 style="margin:0 0 4px">Lista de exercícios — Cálculo Diferencial II</h2>
+    <p style="margin:0 0 28px;color:#56677F">Matheus Correia · aluno14 · CC-6A</p>
+    ${["Calcule a integral de x² de 0 a 2. → 8/3", "Calcule a área entre y = x e y = x² de 0 a 1. → 1/6",
+       "Derive f(x) = 3x³ − 2x + 5. → f'(x) = 9x² − 2", "Calcule a integral de 2x·cos(x²). → sen(x²) + C"]
+      .map((q, i) => `<p style="margin:0 0 22px"><b>${i + 1}.</b> ${q}</p>`).join("")}</body>`);
+  await rascunho.pdf({ path: pdf, format: "A4" });
+  await rascunho.context().close();
+
+  const p = await sessao("aluno14", CELULAR);
+  await ir(p, "/mensagens/");
+  await foto(p, "c09-msg-celular-caixa");
+  await p.click('[data-abrir-modal="modal-nova-conversa"]');
+  await p.waitForTimeout(500);
+  const modal = p.locator("#modal-nova-conversa");
+  const contato = modal.locator('select[name="contato"]');
+  const ricardo = await contato.locator("option", { hasText: "Ricardo" }).first().getAttribute("value");
+  await contato.selectOption(ricardo);
+  await modal.locator('input[name="assunto"]').fill(MSG.assunto);
+  await modal.locator('textarea[name="texto"]').fill(MSG.texto);
+  await foto(p, "c09-msg-celular-nova");
+  await modal.locator('input[name="anexo"]').setInputFiles(pdf);
+  await p.waitForTimeout(400);
+  await foto(p, "c09-msg-celular-anexo");
+  await Promise.all([p.waitForURL(/conversa=/), modal.locator('button[type="submit"]').click()]);
+  await assentar(p);
+  await foto(p, "c09-msg-celular-enviada");
+  const conversa = new URL(p.url()).searchParams.get("conversa");
+  await p.context().close();
+
+  const prof = await sessao("prof01");
+  await ir(prof, "/professor/");
+  await foto(prof, "c09-msg-prof-painel");
+  const sino = prof.locator("details[data-sino] > summary").first();
+  await sino.click();
+  await prof.waitForTimeout(600);
+  await foto(prof, "c09-msg-prof-sino");
+  await sino.click();
+  await ir(prof, `/mensagens/?conversa=${conversa}`);
+  await foto(prof, "c09-msg-prof-conversa");
+  const anexo = await prof.locator('a[href*="/mensagens/anexo/"]').last().getAttribute("href");
+  await pdfParaPng(prof, anexo, "c09-msg-pdf");
+  await prof.context().close();
 });
 
 await bloco("c10", "segurança: login, bloqueio, desbloqueio, auditoria e senha forte", async () => {
