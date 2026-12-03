@@ -139,14 +139,15 @@ export default {
     this.marca.frase.style.clipPath = "none";
 
     // ---------- Rostos: aparecem um por batida, ligados à marca por um fio ----------
-    const lado = progresso(t, c(5), b(2), entraSaiExpo); // 0 = embaixo da marca, 1 = no topo dos cards pequenos
     this.rostos.forEach((r, i) => {
       const entra = progresso(t, b(0.6 + i * 0.8), 0.45, saiVolta);
       const sai = progresso(t, c(1) - b(0.8), b(1), entraCubica);
-      const volta = progresso(t, c(5) + i * b(0.5), b(1.2), saiVolta);
+      // No fim, cada rosto só aparece (já no topo do seu card) depois que o card pequeno pousou:
+      // antes, o rosto subia enquanto o card subia e passava por cima do título ("Sec…", "Pro…sor").
+      const volta = progresso(t, c(5) + i * b(0.5) + b(1.4), b(1.2), saiVolta);
       const escala = t < c(3) ? entra * (1 - sai) : volta * 0.82;
-      const cx = misturar(960 + (i - 1.5) * 330, COLUNA_X(i), lado);
-      const cy = misturar(505, MINI.y, lado);
+      const cx = t < c(3) ? 960 + (i - 1.5) * 330 : COLUNA_X(i);
+      const cy = t < c(3) ? 505 : MINI.y;
       r.circulo.style.transform = `translate(${cx - 85 * escala}px, ${cy - 85 * escala}px) scale(${escala})`;
       r.circulo.style.display = escala > 0.01 ? "block" : "none";
       r.ator.posar({ expressao: "feliz", piscar: piscada(t, 40 + i), respirar: 0 });

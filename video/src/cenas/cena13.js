@@ -165,7 +165,8 @@ export default {
       ator.posar({
         ...(t > b(12.4) + i * 0.15 && t < b(14.2) + i * 0.15 ? poseAcenando(t + i * 0.3) : {}),
         expressao: "feliz",
-        piscar: piscada(t, 41 + i * 7),
+        // Sem piscar no último meio segundo: se o projetor parar no último quadro, ninguém fica de olho fechado.
+        piscar: t > CENA.dur - 0.5 ? 0 : piscada(t, 41 + i * 7),
         respirar: respiracao(t, i),
       });
       ator.colocar(x, 862 + (1 - p) * 160, 0.36, visivel ? limitar(p * 2) : 0);
