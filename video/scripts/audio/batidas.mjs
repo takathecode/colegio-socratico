@@ -122,23 +122,29 @@ export function estimarCompassos(mono, sr, batidas) {
 }
 
 // cortesRoteiro: fim de cada cena no roteiro (segundos). candidatos: [{ t, compasso }].
-export function encaixarCortes(cortesRoteiro, candidatos, { folga = 1, multa = 0.35 } = {}) {
+// folga: quanto cada cena pode mudar (um número para todas, ou uma lista com um valor por cena).
+// maximo: o filme não pode passar disso (segundos).
+export function encaixarCortes(cortesRoteiro, candidatos, { folga = 1, multa = 0.35, maximo = Infinity } = {}) {
   const durRoteiro = cortesRoteiro.map((c, i) => c - (i ? cortesRoteiro[i - 1] : 0));
+  const folgaDe = (i) => (Array.isArray(folga) ? folga[i] : folga);
+  let acumulada = 0;
   let estados = [{ t: 0, custo: 0, caminho: [] }];
   cortesRoteiro.forEach((alvo, i) => {
+    acumulada += folgaDe(i);
     const proximos = [];
     for (const cand of candidatos) {
-      if (Math.abs(cand.t - alvo) > folga * (i + 1) + 0.01) continue;
+      if (Math.abs(cand.t - alvo) > acumulada + 0.01) continue;
+      if (i === cortesRoteiro.length - 1 && cand.t > maximo) continue;
       let melhor = null;
       for (const e of estados) {
         const dur = cand.t - e.t;
-        if (Math.abs(dur - durRoteiro[i]) > folga + 1e-6) continue;
+        if (Math.abs(dur - durRoteiro[i]) > folgaDe(i) + 1e-6) continue;
         const custo = e.custo + Math.abs(dur - durRoteiro[i]) + (cand.compasso ? 0 : multa);
         if (!melhor || custo < melhor.custo) melhor = { t: cand.t, custo, caminho: [...e.caminho, cand] };
       }
       if (melhor) proximos.push(melhor);
     }
-    if (!proximos.length) throw new Error(`Não há batida para o fim da cena ${i + 1} sem mudar mais de ${folga} s.`);
+    if (!proximos.length) throw new Error(`Não há batida para o fim da cena ${i + 1} sem mudar mais de ${folgaDe(i)} s.`);
     estados = proximos;
   });
   estados.sort((a, b) => a.custo - b.custo);

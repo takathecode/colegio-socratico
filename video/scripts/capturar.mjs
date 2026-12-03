@@ -13,7 +13,7 @@
 //   - c08: cria uma videochamada de coord01 para prof01 (atendida e encerrada), que entra no histórico;
 //   - c10: erra a senha do aluno40 até bloquear e a Secretaria desbloqueia (fica na auditoria).
 // Nenhuma nota, chamada ou justificativa é salva.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "playwright-core";
 import { RAIZ, servir } from "./servidor.mjs";
@@ -336,6 +336,84 @@ await bloco("c10", "segurança: login, bloqueio, desbloqueio, auditoria e senha 
   await ir(prof, "/conta/senha/");
   await foto(prof, "c10-alterar-senha");
   await prof.context().close();
+});
+
+// Cena 11: "Esqueci minha senha" do Matheus, no celular. O e-mail NÃO é enviado: o servidor tem de
+// estar com EMAIL_BACKEND de console e a saída do runserver gravada no arquivo de LOG_SERVIDOR; o
+// script lê o e-mail de lá (texto e HTML) e fotografa o HTML. Depois da captura a senha do aluno14
+// fica trocada para NOVA_SENHA: volte com `user.set_password("aluno14")` no shell do Django.
+const LOG_SERVIDOR = process.env.LOG_SERVIDOR;
+const NOVA_SENHA = "Estudo!Forte2026";
+
+// Último e-mail "Criar nova senha" impresso pelo backend de console do Django.
+function ultimoEmailDeSenha() {
+  const log = readFileSync(LOG_SERVIDOR, "utf8").replace(/\r\n/g, "\n");
+  // O assunto vem codificado (=?utf-8?q?...Criar_nova_senha?=).
+  const inicio = log.lastIndexOf("Criar_nova_senha?=");
+  if (inicio < 0) throw new Error("e-mail não encontrado no log do servidor");
+  const trecho = log.slice(inicio);
+  const link = trecho.match(/http:\/\/\S+\/senha\/redefinir\/\S+\//)?.[0];
+  // Parte HTML: entre "Content-Type: text/html" e o fim do bloco MIME seguinte.
+  const parteHtml = trecho.split(/Content-Type: text\/html; charset="utf-8"\n/)[1];
+  if (!link || !parteHtml) throw new Error("link ou parte HTML do e-mail não encontrados");
+  const cabecalho = parteHtml.split("\n\n")[0];
+  let corpo = parteHtml.slice(cabecalho.length + 2).split(/\n--=+/)[0];
+  if (/quoted-printable/i.test(cabecalho)) {
+    corpo = Buffer.from(
+      corpo.replace(/=\n/g, "").replace(/=([0-9A-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16))),
+      "latin1",
+    ).toString("utf8");
+  } else if (/base64/i.test(cabecalho)) {
+    corpo = Buffer.from(corpo.replace(/\s+/g, ""), "base64").toString("utf8");
+  }
+  // O base.html dos e-mails tem um comentário {# ... #} de várias linhas, que o Django não
+  // reconhece e imprime como texto (defeito do template, avisado à equipe). Fora da captura.
+  corpo = corpo.replace(/\{#[\s\S]*?#\}/g, "");
+  return { link, html: corpo };
+}
+
+await bloco("c11", "esqueci minha senha (Matheus, celular)", async () => {
+  if (!LOG_SERVIDOR) throw new Error("defina LOG_SERVIDOR com o arquivo da saída do runserver");
+  const contexto = await navegador.newContext({ ...CELULAR, locale: "pt-BR", timezoneId: "America/Sao_Paulo", reducedMotion: "reduce" });
+  const p = await contexto.newPage();
+  await ir(p, "/entrar/");
+  await p.fill('input[name="username"]', "aluno14");
+  await foto(p, "c11-celular-login");
+  await Promise.all([p.waitForURL(/\/senha\/esqueci\/$/), p.click('a:has-text("Esqueci minha senha")')]);
+  await assentar(p);
+  await p.fill('input[name="matricula"]', "aluno14");
+  await foto(p, "c11-celular-esqueci");
+  await Promise.all([p.waitForURL(/\/senha\/esqueci\/confirmar\/$/), p.click('form button[type="submit"]')]);
+  await assentar(p);
+  await foto(p, "c11-celular-confirmar");
+  await Promise.all([p.waitForURL(/\/senha\/enviada\/$/), p.click('form button[type="submit"]')]);
+  await assentar(p);
+  await foto(p, "c11-celular-enviada");
+
+  // O e-mail, como o leitor de e-mail mostraria o HTML (largura de celular).
+  await p.waitForTimeout(1500);
+  const { link, html } = ultimoEmailDeSenha();
+  const leitor = await contexto.newPage();
+  await leitor.setContent(html, { waitUntil: "networkidle" });
+  await leitor.waitForTimeout(400);
+  await foto(leitor, "c11-email", { inteira: true });
+  await leitor.close();
+
+  // Nova senha: a lista de regras marcando ao vivo (metade digitada e completa).
+  await ir(p, new URL(link).pathname);
+  const campos = p.locator('input[type="password"]');
+  await campos.nth(0).pressSequentially("Estudo", { delay: 30 });
+  await p.waitForTimeout(300);
+  await foto(p, "c11-celular-nova-senha-parcial");
+  await campos.nth(0).pressSequentially(NOVA_SENHA.slice(6), { delay: 30 });
+  await campos.nth(1).pressSequentially(NOVA_SENHA, { delay: 20 });
+  await p.waitForTimeout(300);
+  await foto(p, "c11-celular-nova-senha");
+  await foto(p, "c11-celular-nova-senha-pagina", { inteira: true });
+  await Promise.all([p.waitForURL((url) => !url.pathname.startsWith("/senha/redefinir")), p.click('form button[type="submit"]')]);
+  await assentar(p);
+  await foto(p, "c11-celular-sucesso");
+  await contexto.close();
 });
 
 await navegador.close();

@@ -23,6 +23,11 @@ const SAIDA = join(RAIZ, "out");
 mkdirSync(SAIDA, { recursive: true });
 const MP3 = join(RAIZ, "public", "audio", "trilha.mp3");
 const LUFS_ALVO = -14;
+// O filme não pode passar de 3:00. Cada cena pode mudar até 1 s para cair num começo de compasso
+// (2,53 s), menos as cenas 9 a 12 (Etapa 8): com a cena 11 nova, o único encaixe abaixo de 3:00
+// tira 1,4 s da cena 10 (9 s → 7,6 s).
+const MAXIMO = 180;
+const FOLGAS = CENAS.map((c) => (c.numero >= 9 ? 1.5 : 1));
 
 const cortesRoteiro = [];
 CENAS.reduce((acc, c) => (cortesRoteiro.push(acc + c.durRoteiro), acc + c.durRoteiro), 0);
@@ -41,7 +46,7 @@ function trilhaExterna() {
   const compassos = estimarCompassos(mono, SR, medida.batidas);
   const ehCompasso = new Set(compassos.map((t) => t.toFixed(4)));
   const candidatos = medida.batidas.map((t) => ({ t, compasso: ehCompasso.has(t.toFixed(4)) }));
-  const cortes = encaixarCortes(cortesRoteiro, candidatos).map((c) => c.t);
+  const cortes = encaixarCortes(cortesRoteiro, candidatos, { folga: FOLGAS, maximo: MAXIMO }).map((c) => c.t);
   return {
     fonte: "public/audio/trilha.mp3 (medida)",
     bpm: medida.bpm,
@@ -91,7 +96,7 @@ const MELODIA_CHAMADA = [
   [6, 0, 72, 1], [6, 1, 76, 1], [6, 2, 79, 2],
   [7, 0, 76, 4],
 ];
-// A volta do motivo do começo, agora em tom maior (cena 11).
+// A volta do motivo do começo, agora em tom maior (cena 12).
 const MOTIVO_MAIOR = [
   [0, 0, 76, 2], [0, 2, 74, 1], [0, 3, 72, 1],
   [1, 0, 74, 2], [1, 2, 71, 1], [1, 3, 74, 1],
@@ -308,6 +313,25 @@ function compor(compassosDasCenas, duracao) {
     }
 
     if (numero === 11) {
+      // Esqueci minha senha: o Matheus no celular de novo (leve, como a cena 6), com os tiques do
+      // relógio no começo (ele não lembra a senha) e o groove voltando quando o link chega.
+      const prog = [...ciclo([AC.Am, AC.F, AC.C, AC.G, AC.C, AC.Gb, AC.F], n - 1), AC.Gsus];
+      prog.forEach((a, j) => {
+        const ultimo = j === n - 1;
+        pad(k0 + j, a, { corte: j < 1 ? 1200 : 1800, vel: 0.85 });
+        if (j < 1) {
+          tiques(k0 + j, 0.9);
+          pianoAcorde(k0 + j, a, 0.25);
+          return;
+        }
+        baixo(k0 + j, a, ultimo ? "longo" : "seminimas", 0.85);
+        arpejo(k0 + j, a, { passo: 0.25, vel: 0.5, brilho: 0.6 });
+        if (!ultimo) bateria(k0 + j, { bumbo: [0, 2.5], palma: [1, 3], chocalho: 0.25, vel: 0.65 });
+        else subida(k0 + j, 4);
+      });
+    }
+
+    if (numero === 12) {
       // De volta à carteira: o motivo do começo em tom maior e o acorde final no 3º compasso
       // (logo e frase final). Depois só o acorde soando, para os nomes da equipe.
       melodia(k0, MOTIVO_MAIOR, "piano", { ganho: 0.8, reverb: 0.4 });
@@ -410,12 +434,10 @@ function normalizar(mix, caminho) {
 }
 
 function trilhaSintetizada() {
-  // Candidatos: toda batida a partir do primeiro compasso; o começo de compasso é o preferido.
+  // Candidatos: só os começos de compasso, porque o arranjo é escrito em compassos inteiros.
   const candidatos = [];
-  for (let k = 0; tempo(k) < duracaoRoteiro + 6; k++) {
-    for (let b = 0; b < 4; b++) candidatos.push({ t: tempo(k, b), compasso: b === 0, k, b });
-  }
-  const escolhidos = encaixarCortes(cortesRoteiro, candidatos);
+  for (let k = 0; tempo(k) < duracaoRoteiro + 6; k++) candidatos.push({ t: tempo(k), compasso: true, k, b: 0 });
+  const escolhidos = encaixarCortes(cortesRoteiro, candidatos, { folga: FOLGAS, maximo: MAXIMO });
   if (escolhidos.some((c) => !c.compasso)) throw new Error("A composição espera todos os cortes em começo de compasso.");
   const compassosDasCenas = escolhidos.map((c, i) => [i ? escolhidos[i - 1].k : 0, c.k]);
   const duracao = escolhidos.at(-1).t;

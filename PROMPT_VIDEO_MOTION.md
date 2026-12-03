@@ -106,7 +106,7 @@ conversam por videochamada, e no fim ele está de volta à carteira.
 - Capturas novas na Etapa 2 (refazer só estas): login, "Esqueci minha senha", "Verifique seu e-mail", o e-mail (HTML renderizado), nova senha com a lista marcada e a mensagem de sucesso. Usar o aluno14 (Matheus) e, se o SMTP não estiver ligado, capturar o e-mail pelo corpo gerado, sem enviar nada.
 - Tempo: para caber em 3:00, as cenas 9, 10 e 12 perderam 2, 3 e 5 segundos. Se alguma locução ficar longa demais, me avise em vez de cortar.
 
-**Equipe (para a cena 12):** _preencher os nomes aqui_
+**Equipe (para a cena 12):** Felippe Takahashi, Guilherme Jorge, Lucas Varela, Gustavo Machado e Nicolas.
 
 ---
 
