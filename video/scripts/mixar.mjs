@@ -23,6 +23,7 @@ const LUFS_ALVO = -14;
 const ATRASO_FALA = 0.1; // a fala começa 0,1 s depois do corte
 const ABAIXA = 0.35; // ganho da música enquanto há fala (≈ -9 dB)
 const GANHO_EFEITOS = 0.55;
+const VOZ_LUFS = -13; // volume de cada fala antes da soma (a trilha está em cerca de -14 LUFS)
 
 // ---------- Ler áudio com o ffmpeg (estéreo, 48 kHz, float) ----------
 function lerAudio(caminho) {
@@ -270,6 +271,13 @@ for (const cena of CENAS) {
   const arquivo = join(RAIZ, "public", "audio", `cena${String(cena.numero).padStart(2, "0")}.mp3`);
   if (!existsSync(arquivo)) continue;
   const fala = lerAudio(arquivo);
+  // Cada fala é nivelada em VOZ_LUFS (gravações e voz gerada chegam em volumes diferentes), para a
+  // voz ficar uns 10 dB acima da música abaixada.
+  const g = 10 ** ((VOZ_LUFS - medirLoudness(arquivo).lufs) / 20);
+  for (let i = 0; i < fala.L.length; i++) {
+    fala.L[i] *= g;
+    fala.R[i] *= g;
+  }
   const duracao = fala.L.length / SR;
   const espaco = cena.dur - ATRASO_FALA;
   falas.push({ cena: cena.numero, duracao });

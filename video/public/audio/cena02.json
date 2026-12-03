@@ -1,0 +1,111 @@
+{
+ "voz": "pt-BR-AntonioNeural",
+ "velocidade": -4,
+ "tom": "-2Hz",
+ "pedacos": [
+  {
+   "texto": "Notas numa planilha, chamada no papel, avisos perdidos.",
+   "corte": [
+    0.022,
+    4.297
+   ],
+   "no_arquivo": 0.12,
+   "voz_comeca": 0.3,
+   "voz_termina": 4.245,
+   "legenda": [
+    0.15,
+    7.346666666666666
+   ],
+   "cabe": true,
+   "atraso": 0.15
+  },
+  {
+   "texto": "A informação existe, mas chega tarde.",
+   "corte": [
+    4.868,
+    7.967
+   ],
+   "no_arquivo": 7.57,
+   "voz_comeca": 7.75,
+   "voz_termina": 10.419,
+   "legenda": [
+    7.6,
+    12.567
+   ],
+   "cabe": true,
+   "atraso": 0.15
+  }
+ ],
+ "palavras": [
+  {
+   "palavra": "Notas",
+   "inicio": 0.102,
+   "fim": 0.558
+  },
+  {
+   "palavra": "numa",
+   "inicio": 0.571,
+   "fim": 0.779
+  },
+  {
+   "palavra": "planilha",
+   "inicio": 0.792,
+   "fim": 1.339
+  },
+  {
+   "palavra": "chamada",
+   "inicio": 1.626,
+   "fim": 2.068
+  },
+  {
+   "palavra": "no",
+   "inicio": 2.081,
+   "fim": 2.185
+  },
+  {
+   "palavra": "papel",
+   "inicio": 2.198,
+   "fim": 2.641
+  },
+  {
+   "palavra": "avisos",
+   "inicio": 2.902,
+   "fim": 3.37
+  },
+  {
+   "palavra": "perdidos",
+   "inicio": 3.383,
+   "fim": 4.047
+  },
+  {
+   "palavra": "A",
+   "inicio": 4.948,
+   "fim": 5.039
+  },
+  {
+   "palavra": "informação",
+   "inicio": 5.052,
+   "fim": 5.833
+  },
+  {
+   "palavra": "existe",
+   "inicio": 5.846,
+   "fim": 6.341
+  },
+  {
+   "palavra": "mas",
+   "inicio": 6.628,
+   "fim": 6.836
+  },
+  {
+   "palavra": "chega",
+   "inicio": 6.849,
+   "fim": 7.135
+  },
+  {
+   "palavra": "tarde",
+   "inicio": 7.148,
+   "fim": 7.617
+  }
+ ]
+}

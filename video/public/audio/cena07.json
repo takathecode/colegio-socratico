@@ -1,0 +1,248 @@
+{
+ "voz": "pt-BR-AntonioNeural",
+ "velocidade": -4,
+ "tom": "-2Hz",
+ "pedacos": [
+  {
+   "texto": "E a coordenação ganha um aliado: inteligência artificial.",
+   "corte": [
+    0.022,
+    3.92
+   ],
+   "no_arquivo": 0.12,
+   "voz_comeca": 0.3,
+   "voz_termina": 3.868,
+   "legenda": [
+    0.15,
+    5.699999999999999
+   ],
+   "cabe": true,
+   "atraso": 0.15
+  },
+  {
+   "texto": "O sistema analisa frequência e desempenho,",
+   "corte": [
+    4.49,
+    6.96
+   ],
+   "no_arquivo": 5.797,
+   "voz_comeca": 5.977,
+   "voz_termina": 8.229,
+   "legenda": [
+    5.826666666666666,
+    10.766666666666666
+   ],
+   "cabe": true,
+   "atraso": 0.15
+  },
+  {
+   "texto": "estima o risco de evasão de cada aluno e explica o motivo.",
+   "corte": [
+    7.016,
+    10.549
+   ],
+   "no_arquivo": 10.863,
+   "voz_comeca": 11.043,
+   "voz_termina": 14.246,
+   "legenda": [
+    10.893333333333333,
+    18.366666666666667
+   ],
+   "cabe": true,
+   "atraso": 0.15
+  },
+  {
+   "texto": "Quando o risco é alto, o alerta chega sozinho.",
+   "corte": [
+    11.118,
+    14.399
+   ],
+   "no_arquivo": 18.463,
+   "voz_comeca": 18.643,
+   "voz_termina": 21.495,
+   "legenda": [
+    18.493333333333332,
+    25.232999999999997
+   ],
+   "cabe": true,
+   "atraso": 0.15
+  }
+ ],
+ "palavras": [
+  {
+   "palavra": "E",
+   "inicio": 0.102,
+   "fim": 0.219
+  },
+  {
+   "palavra": "a",
+   "inicio": 0.232,
+   "fim": 0.31
+  },
+  {
+   "palavra": "coordenação",
+   "inicio": 0.323,
+   "fim": 1.027
+  },
+  {
+   "palavra": "ganha",
+   "inicio": 1.04,
+   "fim": 1.3
+  },
+  {
+   "palavra": "um",
+   "inicio": 1.313,
+   "fim": 1.417
+  },
+  {
+   "palavra": "aliado",
+   "inicio": 1.43,
+   "fim": 1.925
+  },
+  {
+   "palavra": "inteligência",
+   "inicio": 2.185,
+   "fim": 2.941
+  },
+  {
+   "palavra": "artificial",
+   "inicio": 2.954,
+   "fim": 3.67
+  },
+  {
+   "palavra": "O",
+   "inicio": 4.57,
+   "fim": 4.688
+  },
+  {
+   "palavra": "sistema",
+   "inicio": 4.701,
+   "fim": 5.117
+  },
+  {
+   "palavra": "analisa",
+   "inicio": 5.13,
+   "fim": 5.56
+  },
+  {
+   "palavra": "frequência",
+   "inicio": 5.573,
+   "fim": 6.12
+  },
+  {
+   "palavra": "e",
+   "inicio": 6.133,
+   "fim": 6.172
+  },
+  {
+   "palavra": "desempenho",
+   "inicio": 6.185,
+   "fim": 6.823
+  },
+  {
+   "palavra": "estima",
+   "inicio": 7.096,
+   "fim": 7.435
+  },
+  {
+   "palavra": "o",
+   "inicio": 7.448,
+   "fim": 7.487
+  },
+  {
+   "palavra": "risco",
+   "inicio": 7.5,
+   "fim": 7.865
+  },
+  {
+   "palavra": "de",
+   "inicio": 7.878,
+   "fim": 7.93
+  },
+  {
+   "palavra": "evasão",
+   "inicio": 7.943,
+   "fim": 8.294
+  },
+  {
+   "palavra": "de",
+   "inicio": 8.307,
+   "fim": 8.437
+  },
+  {
+   "palavra": "cada",
+   "inicio": 8.451,
+   "fim": 8.737
+  },
+  {
+   "palavra": "aluno",
+   "inicio": 8.75,
+   "fim": 9.18
+  },
+  {
+   "palavra": "e",
+   "inicio": 9.193,
+   "fim": 9.232
+  },
+  {
+   "palavra": "explica",
+   "inicio": 9.245,
+   "fim": 9.687
+  },
+  {
+   "palavra": "o",
+   "inicio": 9.701,
+   "fim": 9.714
+  },
+  {
+   "palavra": "motivo",
+   "inicio": 9.727,
+   "fim": 10.299
+  },
+  {
+   "palavra": "Quando",
+   "inicio": 11.198,
+   "fim": 11.484
+  },
+  {
+   "palavra": "o",
+   "inicio": 11.497,
+   "fim": 11.523
+  },
+  {
+   "palavra": "risco",
+   "inicio": 11.536,
+   "fim": 11.914
+  },
+  {
+   "palavra": "é",
+   "inicio": 11.927,
+   "fim": 12.005
+  },
+  {
+   "palavra": "alto",
+   "inicio": 12.018,
+   "fim": 12.409
+  },
+  {
+   "palavra": "o",
+   "inicio": 12.604,
+   "fim": 12.682
+  },
+  {
+   "palavra": "alerta",
+   "inicio": 12.695,
+   "fim": 13.112
+  },
+  {
+   "palavra": "chega",
+   "inicio": 13.125,
+   "fim": 13.425
+  },
+  {
+   "palavra": "sozinho",
+   "inicio": 13.438,
+   "fim": 14.05
+  }
+ ]
+}

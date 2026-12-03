@@ -63,6 +63,13 @@ export default {
     // Conversa: recorte da captura com uma capa branca sobre cada mensagem (sai na batida dela).
     const conversa = criarRecorte(this.cards.mensagens.querySelector("[data-corpo]"), "c09-mensagens.png",
       CONVERSA.x, CONVERSA.y, CONVERSA.l, CONVERSA.a, 900, "border-radius:16px;background:#fff;box-shadow:0 40px 80px -30px rgba(3,10,25,.8)");
+    // No banco das capturas a conta aluno01 foi renomeada para um colega da equipe, mas a conversa
+    // do popular_demo é com a aluna dele, Mariana Alves ("Olá, Mariana!", "Obrigada"). O nome volta
+    // a ser o do popular_demo no cabeçalho e no autor da resposta (antes das capas, que ficam por cima).
+    conversa.peca(1291, 444, 470, 44, "background:#fff;font-size:24px;line-height:44px;color:#56677F;white-space:nowrap",
+      "Mariana Alves · Cálculo Diferencial II");
+    conversa.peca(1280, 1003, 240, 42, "background:#F5F7FA;font-size:24px;line-height:42px;font-weight:600;color:#0B2545;white-space:nowrap",
+      "Mariana Alves");
     this.capas = BOLHAS.map(([y0, y1]) => conversa.peca(CONVERSA.x, y0 - 8, CONVERSA.l, y1 - y0 + 16, "background:#fff"));
 
     // Planilha: grade com letras das colunas e números das linhas, com os dados reais.
@@ -119,6 +126,14 @@ export default {
       let y = c.y + c.de[1] * (1 - p) + flutua;
       let giro = c.giro * p + ruido(c.y, t * 0.3) * 0.8;
       let escala = 1;
+      // A conversa chega grande e no centro (para dar para ler as mensagens) e encolhe para o
+      // lugar dela quando a folha do PDF cai.
+      if (c.nome === "mensagens") {
+        const foco = 1 - progresso(t, b(3.5), b(1.1), entraSaiCubica);
+        x = misturar(x, 300 + c.de[0] * (1 - p), foco);
+        y = misturar(y, 60 + c.de[1] * (1 - p), foco);
+        escala = misturar(1, 1.45, foco);
+      }
       if (junta > 0) {
         // Ponto de destino na tela (px do palco) = janela + ponto da captura na escala da janela.
         const [dx, dy] = DESTINOS[c.nome];
@@ -126,7 +141,7 @@ export default {
         x = misturar(x, alvo.x, junta);
         y = misturar(y, alvo.y, junta);
         giro = misturar(giro, 0, junta);
-        escala = misturar(1, 0.04, junta);
+        escala = misturar(escala, 0.04, junta);
       }
       el.style.transform = `translate(${x}px, ${y}px) rotate(${giro}deg) scale(${escala})`;
       el.style.transformOrigin = "0 0";

@@ -1,0 +1,95 @@
+{
+ "voz": "pt-BR-AntonioNeural",
+ "velocidade": -4,
+ "tom": "-2Hz",
+ "pedacos": [
+  {
+   "texto": "Com senha forte, bloqueio contra invasão\ne o registro de cada ação da secretaria.",
+   "corte": [
+    0.022,
+    5.244
+   ],
+   "no_arquivo": 0.12,
+   "voz_comeca": 0.3,
+   "voz_termina": 5.092,
+   "legenda": [
+    0.15,
+    7.5
+   ],
+   "cabe": true,
+   "atraso": 0.15
+  }
+ ],
+ "palavras": [
+  {
+   "palavra": "Com",
+   "inicio": 0.102,
+   "fim": 0.323
+  },
+  {
+   "palavra": "senha",
+   "inicio": 0.336,
+   "fim": 0.662
+  },
+  {
+   "palavra": "forte",
+   "inicio": 0.675,
+   "fim": 1.157
+  },
+  {
+   "palavra": "bloqueio",
+   "inicio": 1.417,
+   "fim": 1.86
+  },
+  {
+   "palavra": "contra",
+   "inicio": 1.873,
+   "fim": 2.146
+  },
+  {
+   "palavra": "invasão",
+   "inicio": 2.159,
+   "fim": 2.667
+  },
+  {
+   "palavra": "e",
+   "inicio": 2.68,
+   "fim": 2.732
+  },
+  {
+   "palavra": "o",
+   "inicio": 2.745,
+   "fim": 2.784
+  },
+  {
+   "palavra": "registro",
+   "inicio": 2.797,
+   "fim": 3.331
+  },
+  {
+   "palavra": "de",
+   "inicio": 3.344,
+   "fim": 3.461
+  },
+  {
+   "palavra": "cada",
+   "inicio": 3.474,
+   "fim": 3.735
+  },
+  {
+   "palavra": "ação",
+   "inicio": 3.748,
+   "fim": 4.021
+  },
+  {
+   "palavra": "da",
+   "inicio": 4.034,
+   "fim": 4.139
+  },
+  {
+   "palavra": "secretaria",
+   "inicio": 4.152,
+   "fim": 4.894
+  }
+ ]
+}

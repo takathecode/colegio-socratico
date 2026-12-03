@@ -1,0 +1,126 @@
+{
+ "voz": "pt-BR-AntonioNeural",
+ "velocidade": -4,
+ "tom": "-2Hz",
+ "pedacos": [
+  {
+   "texto": "O aluno acompanha notas, frequência e calendário,",
+   "corte": [
+    0.022,
+    3.273
+   ],
+   "no_arquivo": 0.12,
+   "voz_comeca": 0.3,
+   "voz_termina": 3.295,
+   "legenda": [
+    0.15,
+    8.74
+   ],
+   "cabe": true,
+   "atraso": 0.15
+  },
+  {
+   "texto": "baixa o boletim e justifica uma falta pelo próprio celular.",
+   "corte": [
+    3.368,
+    7.015
+   ],
+   "no_arquivo": 8.837,
+   "voz_comeca": 9.017,
+   "voz_termina": 12.233,
+   "legenda": [
+    8.866666666666667,
+    17.633
+   ],
+   "cabe": true,
+   "atraso": 0.15
+  }
+ ],
+ "palavras": [
+  {
+   "palavra": "O",
+   "inicio": 0.102,
+   "fim": 0.232
+  },
+  {
+   "palavra": "aluno",
+   "inicio": 0.245,
+   "fim": 0.597
+  },
+  {
+   "palavra": "acompanha",
+   "inicio": 0.61,
+   "fim": 1.105
+  },
+  {
+   "palavra": "notas",
+   "inicio": 1.118,
+   "fim": 1.612
+  },
+  {
+   "palavra": "frequência",
+   "inicio": 1.847,
+   "fim": 2.433
+  },
+  {
+   "palavra": "e",
+   "inicio": 2.446,
+   "fim": 2.472
+  },
+  {
+   "palavra": "calendário",
+   "inicio": 2.485,
+   "fim": 3.097
+  },
+  {
+   "palavra": "baixa",
+   "inicio": 3.448,
+   "fim": 3.8
+  },
+  {
+   "palavra": "o",
+   "inicio": 3.813,
+   "fim": 3.839
+  },
+  {
+   "palavra": "boletim",
+   "inicio": 3.852,
+   "fim": 4.36
+  },
+  {
+   "palavra": "e",
+   "inicio": 4.373,
+   "fim": 4.412
+  },
+  {
+   "palavra": "justifica",
+   "inicio": 4.425,
+   "fim": 4.985
+  },
+  {
+   "palavra": "uma",
+   "inicio": 4.998,
+   "fim": 5.167
+  },
+  {
+   "palavra": "falta",
+   "inicio": 5.18,
+   "fim": 5.571
+  },
+  {
+   "palavra": "pelo",
+   "inicio": 5.584,
+   "fim": 5.792
+  },
+  {
+   "palavra": "próprio",
+   "inicio": 5.805,
+   "fim": 6.157
+  },
+  {
+   "palavra": "celular",
+   "inicio": 6.17,
+   "fim": 6.665
+  }
+ ]
+}

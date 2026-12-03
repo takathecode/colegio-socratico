@@ -8,6 +8,11 @@
 import { limitar, saiCubica } from "../util/anima.js";
 
 export function criarLegenda(raiz, frases) {
+  // Tempos de todas as frases, para o scripts/locucao.py pôr cada pedaço da fala junto da sua
+  // legenda (node render.mjs --legendas → out/legendas.json).
+  const cena = Number(raiz.dataset.cena);
+  (window.LEGENDAS ??= []).push(...frases.map(([entra, sai, texto]) => ({ cena, entra, sai, texto })));
+
   const caixa = document.createElement("div");
   caixa.className = "legenda";
   raiz.appendChild(caixa);

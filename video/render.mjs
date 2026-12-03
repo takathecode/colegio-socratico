@@ -6,6 +6,7 @@
 //   node render.mjs --de 90 --ate 100  um trecho (segundos)
 //   node render.mjs --folha            folha de contato    → out/contact_sheet.png
 //   node render.mjs --folha --cena 7   folha de uma cena   → out/contact_sheet_cena07.png
+//   node render.mjs --legendas         tempos das legendas → out/legendas.json (scripts/locucao.py)
 //   node render.mjs --quadro 95.5      um quadro só        → out/quadro.png
 //   node render.mjs --quadros 20,32.5  vários quadros em grade de 2 colunas (meia resolução)
 //                                                          → out/quadros.png
@@ -204,7 +205,17 @@ async function video() {
   console.log(`\nVídeo: out/${nome}${comAudio ? " (com áudio)" : " (sem áudio)"}`);
 }
 
-if (tem("folha")) await folhaDeContato();
+// ---------- Tempos das legendas (para o scripts/locucao.py) ----------
+async function exportarLegendas() {
+  const { pagina, fechar } = await abrirFilme();
+  const legendas = await pagina.evaluate(() => window.LEGENDAS);
+  writeFileSync(join(SAIDA, "legendas.json"), JSON.stringify(legendas, null, 1));
+  await fechar();
+  console.log(`Legendas (${legendas.length} frases): out/legendas.json`);
+}
+
+if (tem("legendas")) await exportarLegendas();
+else if (tem("folha")) await folhaDeContato();
 else if (opcao("quadros") !== undefined) await variosQuadros(opcao("quadros").split(",").map(Number));
 else if (opcao("quadro") !== undefined) await umQuadro(Number(opcao("quadro")));
 else await video();

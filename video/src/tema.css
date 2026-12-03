@@ -105,6 +105,7 @@ html, body {
   color: #fff;
   text-align: center;
   text-wrap: balance;
+  white-space: pre-line;          /* "\n" na frase quebra a linha e a pílula fica do tamanho dela */
 }
 
 /* Peças absolutas das cenas: posição e escala vêm do desenhar(t) por transform. */

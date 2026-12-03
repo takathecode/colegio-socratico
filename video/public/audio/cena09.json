@@ -1,0 +1,95 @@
+{
+ "voz": "pt-BR-AntonioNeural",
+ "velocidade": -4,
+ "tom": "-2Hz",
+ "pedacos": [
+  {
+   "texto": "Mensagens com os alunos e relatórios em PDF e Excel, tudo no mesmo lugar.",
+   "corte": [
+    0.022,
+    5.569
+   ],
+   "no_arquivo": 0.12,
+   "voz_comeca": 0.3,
+   "voz_termina": 5.417,
+   "legenda": [
+    0.15,
+    7.5
+   ],
+   "cabe": true,
+   "atraso": 0.15
+  }
+ ],
+ "palavras": [
+  {
+   "palavra": "Mensagens",
+   "inicio": 0.102,
+   "fim": 0.857
+  },
+  {
+   "palavra": "com",
+   "inicio": 0.87,
+   "fim": 1.014
+  },
+  {
+   "palavra": "os",
+   "inicio": 1.027,
+   "fim": 1.066
+  },
+  {
+   "palavra": "alunos",
+   "inicio": 1.079,
+   "fim": 1.534
+  },
+  {
+   "palavra": "e",
+   "inicio": 1.547,
+   "fim": 1.639
+  },
+  {
+   "palavra": "relatórios",
+   "inicio": 1.652,
+   "fim": 2.238
+  },
+  {
+   "palavra": "em",
+   "inicio": 2.251,
+   "fim": 2.446
+  },
+  {
+   "palavra": "PDF",
+   "inicio": 2.459,
+   "fim": 3.149
+  },
+  {
+   "palavra": "e",
+   "inicio": 3.162,
+   "fim": 3.201
+  },
+  {
+   "palavra": "Excel",
+   "inicio": 3.214,
+   "fim": 3.761
+  },
+  {
+   "palavra": "tudo",
+   "inicio": 4.047,
+   "fim": 4.347
+  },
+  {
+   "palavra": "no",
+   "inicio": 4.36,
+   "fim": 4.477
+  },
+  {
+   "palavra": "mesmo",
+   "inicio": 4.49,
+   "fim": 4.842
+  },
+  {
+   "palavra": "lugar",
+   "inicio": 4.855,
+   "fim": 5.219
+  }
+ ]
+}

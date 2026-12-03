@@ -1,0 +1,142 @@
+{
+ "voz": "pt-BR-AntonioNeural",
+ "velocidade": -4,
+ "tom": "-2Hz",
+ "pedacos": [
+  {
+   "texto": "Uma falta aqui.",
+   "corte": [
+    0.022,
+    1.368
+   ],
+   "no_arquivo": 0.17,
+   "voz_comeca": 0.35,
+   "voz_termina": 1.366,
+   "legenda": [
+    0.2,
+    3.5466666666666664
+   ],
+   "cabe": true,
+   "atraso": 0.15
+  },
+  {
+   "texto": "Uma nota mais baixa ali.",
+   "corte": [
+    1.938,
+    3.727
+   ],
+   "no_arquivo": 3.77,
+   "voz_comeca": 3.95,
+   "voz_termina": 5.408,
+   "legenda": [
+    3.8,
+    6.966666666666667
+   ],
+   "cabe": true,
+   "atraso": 0.15
+  },
+  {
+   "texto": "Quando a escola percebe, o aluno já foi embora.",
+   "corte": [
+    4.295,
+    7.655
+   ],
+   "no_arquivo": 7.19,
+   "voz_comeca": 7.37,
+   "voz_termina": 10.3,
+   "legenda": [
+    7.22,
+    11.883
+   ],
+   "cabe": true,
+   "atraso": 0.15
+  }
+ ],
+ "palavras": [
+  {
+   "palavra": "Uma",
+   "inicio": 0.102,
+   "fim": 0.402
+  },
+  {
+   "palavra": "falta",
+   "inicio": 0.415,
+   "fim": 0.766
+  },
+  {
+   "palavra": "aqui",
+   "inicio": 0.779,
+   "fim": 1.118
+  },
+  {
+   "palavra": "Uma",
+   "inicio": 2.018,
+   "fim": 2.253
+  },
+  {
+   "palavra": "nota",
+   "inicio": 2.266,
+   "fim": 2.591
+  },
+  {
+   "palavra": "mais",
+   "inicio": 2.604,
+   "fim": 2.812
+  },
+  {
+   "palavra": "baixa",
+   "inicio": 2.826,
+   "fim": 3.164
+  },
+  {
+   "palavra": "ali",
+   "inicio": 3.177,
+   "fim": 3.477
+  },
+  {
+   "palavra": "Quando",
+   "inicio": 4.375,
+   "fim": 4.609
+  },
+  {
+   "palavra": "a",
+   "inicio": 4.622,
+   "fim": 4.648
+  },
+  {
+   "palavra": "escola",
+   "inicio": 4.661,
+   "fim": 5.091
+  },
+  {
+   "palavra": "percebe",
+   "inicio": 5.104,
+   "fim": 5.742
+  },
+  {
+   "palavra": "o",
+   "inicio": 5.964,
+   "fim": 6.042
+  },
+  {
+   "palavra": "aluno",
+   "inicio": 6.055,
+   "fim": 6.484
+  },
+  {
+   "palavra": "já",
+   "inicio": 6.497,
+   "fim": 6.628
+  },
+  {
+   "palavra": "foi",
+   "inicio": 6.641,
+   "fim": 6.849
+  },
+  {
+   "palavra": "embora",
+   "inicio": 6.862,
+   "fim": 7.305
+  }
+ ]
+}

@@ -27,7 +27,7 @@ const CARTOES = [
 const CAMPOS = [1004, 1204];
 const REGRAS_Y = [1401, 1453, 1505, 1557, 1610, 1662];
 // Cartão 3: as 4 linhas da auditoria (y de cima, y de baixo) e onde começa o IP em cada uma.
-const ACOES = [[1245, 1330, 763], [1363, 1448, 811], [1481, 1566, 763], [1600, 1685, 763]];
+const ACOES = [[1245, 1330, 776], [1363, 1448, 811], [1481, 1566, 776], [1600, 1685, 776]];
 
 export default {
   montar(raiz) {
@@ -86,7 +86,7 @@ export default {
     this.capasAcoes = ACOES.map(([y0, y1]) => c3.tela.peca(560, y0, 1140, y1 - y0, "background:#fff"));
 
     this.legenda = criarLegenda(raiz, [
-      [0.15, CENA.dur - 0.1, "Com senha forte, bloqueio contra invasão e o registro de cada ação da secretaria."],
+      [0.15, CENA.dur - 0.1, "Com senha forte, bloqueio contra invasão\ne o registro de cada ação da secretaria."],
     ]);
   },
 
